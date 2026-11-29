@@ -1,7 +1,8 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal
 
 title Cognevance Technologies - AI Chatbot System
+cd /d "%~dp0"
 cls
 
 echo ============================================================
@@ -27,23 +28,23 @@ echo.
 echo [2/4] Verifying NLP and web dependencies...
 python -c "import flask, sklearn, nltk, numpy" >nul 2>&1
 if errorlevel 1 (
-    echo Dependencies not found. Installing requirements (first run only, please wait)...
+    echo Dependencies not found. Installing requirements...
     pip install -r requirements.txt --disable-pip-version-check
 ) else (
     echo All required packages are verified and ready.
 )
 
-:: 3. Check / Train NLP Model
+:: 3. Check or Train NLP Model
 echo.
 echo [3/4] Checking NLP intent classification model...
 if not exist "models\chatbot_model.pkl" (
-    echo Model artifact missing. Training model from data\intents.json...
+    echo Model artifact missing. Training model from dataset...
     python train.py
 ) else (
     echo Trained model artifact verified.
 )
 
-:: 4. Launch Browser & Server
+:: 4. Launch Browser and Server
 echo.
 echo [4/4] Launching 3D Neural Interface...
 echo Local Address: http://127.0.0.1:5000
