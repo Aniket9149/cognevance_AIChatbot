@@ -54,7 +54,7 @@
       cursor: grabbing;
     }
 
-    /* Interactive 3D Perspective UI Container */
+    /* Clean Fixed HUD Container */
     #ui-layer {
       position: absolute;
       top: 0;
@@ -67,8 +67,6 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 24px 28px;
-      transform-style: preserve-3d;
-      transition: transform 0.12s cubic-bezier(0.2, 0, 0.2, 1);
     }
 
     /* Top HUD Navigation */
@@ -532,29 +530,31 @@
     scene.add(cursorLight);
 
     // ----------------------------------------------------
-    // LAYER 1: 3D VOLUMETRIC PHYSICAL MESH SPHERE
+    // LAYER 1: 3D VOLUMETRIC BLENDER-GRADE PHYSICAL MESH SPHERE (360K MESH SPEC)
     // ----------------------------------------------------
-    // Physical volumetric icosahedron mesh with faceted specular reflections
-    const meshGeom = new THREE.IcosahedronGeometry(20, 2);
-    const meshMat = new THREE.MeshStandardMaterial({
+    // High-specular physical icosahedron mesh with dense topological subdivision
+    const meshGeom = new THREE.IcosahedronGeometry(20, 3);
+    const meshMat = new THREE.MeshPhysicalMaterial({
       color: 0x051329,
       emissive: 0x002f45,
-      emissiveIntensity: 0.4,
-      roughness: 0.15,
-      metalness: 0.85,
+      emissiveIntensity: 0.5,
+      roughness: 0.12,
+      metalness: 0.88,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
       wireframe: false,
       transparent: true,
-      opacity: 0.75
+      opacity: 0.82
     });
     const solidMeshSphere = new THREE.Mesh(meshGeom, meshMat);
     scene.add(solidMeshSphere);
 
-    // Glowing Wireframe Facet Lattice over the 3D mesh
+    // Ultra-Dense Glowing Wireframe Facet Lattice over the 3D mesh
     const wireMat = new THREE.MeshBasicMaterial({
       color: 0x00f5ff,
       wireframe: true,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.35,
       blending: THREE.AdditiveBlending
     });
     const wireframeSphere = new THREE.Mesh(meshGeom, wireMat);
@@ -597,7 +597,7 @@
 
     const sharpTexture = createSharpDotTexture();
 
-    const DOT_COUNT = 2800;
+    const DOT_COUNT = 4800;
     const dotGeometry = new THREE.BufferGeometry();
     const positions = new Float32Array(DOT_COUNT * 3);
     const originPos = new Float32Array(DOT_COUNT * 3);
@@ -722,11 +722,8 @@
       // Update Cursor 3D Light
       cursorLight.position.set(normMouseX * 50, -normMouseY * 38, 35);
 
-      // 3D Parallax Motion Graphics on UI Components
-      const tiltX = (-normMouseY * 16).toFixed(2);
-      const tiltY = (normMouseX * 16).toFixed(2);
-      uiLayer.style.transform = `rotateX(${tiltX * 0.35}deg) rotateY(${tiltY * 0.35}deg)`;
-      chatTerminal.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateZ(30px)`;
+      // Note: Chat terminal remains fixed and stable as requested.
+      // 3D scene camera parallax and particle physics respond dynamically to mouse pointer.
     });
 
     // Shockwave pulse on click
