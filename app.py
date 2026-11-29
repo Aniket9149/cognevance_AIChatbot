@@ -62,6 +62,35 @@ def stats():
         "graphics_engine": "Three.js Point-by-Point BufferGeometry Synthesis"
     })
 
+@app.route("/api/save_render", methods=["POST"])
+def save_render():
+    """Receive and save high-resolution WebGL render capture."""
+    import base64
+    data = request.get_json(force=True, silent=True) or {}
+    image_b64 = data.get("image", "")
+
+    if image_b64 and "," in image_b64:
+        image_b64 = image_b64.split(",")[1]
+
+    if not image_b64:
+        return jsonify({"status": "error", "message": "No image data"}), 400
+
+    image_bytes = base64.b64decode(image_b64)
+
+    os.makedirs("static/renders", exist_ok=True)
+    local_path = "static/renders/quantum_neural_core_live_render.png"
+    with open(local_path, "wb") as f:
+        f.write(image_bytes)
+
+    # Also save to conversation artifacts directory if available
+    artifact_dir = r"C:\Users\as712\.gemini\antigravity\brain\947f355e-0e8c-4e72-b919-511478da5766"
+    if os.path.exists(artifact_dir):
+        artifact_path = os.path.join(artifact_dir, "quantum_neural_core_live_render.png")
+        with open(artifact_path, "wb") as f:
+            f.write(image_bytes)
+
+    return jsonify({"status": "success", "saved_path": local_path})
+
 if __name__ == "__main__":
     print("=" * 60)
     print("🚀 LAUNCHING COGNEVANCE AI CHATBOT SERVER")

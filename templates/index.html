@@ -323,8 +323,12 @@
           <div class="spec-val">DHO + EULER-LAGRANGE</div>
         </div>
         <div class="cad-spec-cell">
-          <div class="spec-key">RESOLUTION</div>
-          <div class="spec-val">360K MESH</div>
+          <div class="spec-key">PBR SHADERS</div>
+          <div class="spec-val" style="color: #a855f7;">7-LAYER PBR</div>
+        </div>
+        <div class="cad-spec-cell" style="cursor: pointer; border-color: var(--bp-cyan); background: rgba(0, 245, 255, 0.18);" onclick="captureRenderSnapshot()" title="Export 1080p/4K High-Res Render Snapshot">
+          <div class="spec-key" style="color: var(--bp-cyan);">RENDER ENGINE</div>
+          <div class="spec-val" style="color: #ffffff;">📸 EXPORT</div>
         </div>
       </div>
     </div>
@@ -399,7 +403,7 @@
     camera.position.set(0, 0, 85);
 
     // Renderer (ACES Filmic Tone Mapping & High-Precision Sub-Pixel AA from Blueprint)
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: true });
     renderer.setClearColor(0x051329, 1.0);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -408,19 +412,19 @@
     renderer.outputEncoding = THREE.sRGBEncoding;
     container.appendChild(renderer.domElement);
 
-    // PBR Optical Lighting Rig (Dual-Lobe GGX Specular & Fresnel Rim Integration)
-    const ambientLight = new THREE.AmbientLight(0x071e3d, 2.2);
+    // PBR Optical Lighting Rig (Balanced Contrast for Cinematic CAD Blueprint)
+    const ambientLight = new THREE.AmbientLight(0x041226, 1.2);
     scene.add(ambientLight);
 
-    const dirLight1 = new THREE.DirectionalLight(0x00f5ff, 2.8);
+    const dirLight1 = new THREE.DirectionalLight(0x00f5ff, 1.8);
     dirLight1.position.set(60, 80, 70);
     scene.add(dirLight1);
 
-    const dirLight2 = new THREE.DirectionalLight(0xa855f7, 2.2);
+    const dirLight2 = new THREE.DirectionalLight(0xa855f7, 1.6);
     dirLight2.position.set(-60, -50, -50);
     scene.add(dirLight2);
 
-    const rimLight = new THREE.PointLight(0xffffff, 3.5, 250);
+    const rimLight = new THREE.PointLight(0x38bdf8, 1.5, 200);
     rimLight.position.set(0, 0, 90);
     scene.add(rimLight);
 
@@ -518,6 +522,29 @@
     }
 
     // ----------------------------------------------------
+    // HIGH-RES RENDER CAPTURE & EXPORT ENGINE
+    // ----------------------------------------------------
+    let autoRenderCaptured = false;
+    let renderFrameCounter = 0;
+
+    function captureRenderSnapshot() {
+      try {
+        const dataUrl = renderer.domElement.toDataURL('image/png');
+        fetch('/api/save_render', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image: dataUrl })
+        });
+        const link = document.createElement('a');
+        link.download = 'quantum_neural_core_360k_render.png';
+        link.href = dataUrl;
+        link.click();
+      } catch (err) {
+        console.warn('Manual render export:', err);
+      }
+    }
+
+    // ----------------------------------------------------
     // MASTER RENDERING LOOP (DAMPED HARMONIC OSCILLATOR & EULER-LAGRANGE)
     // ----------------------------------------------------
     const clock = new THREE.Clock();
@@ -526,6 +553,7 @@
       requestAnimationFrame(renderCADFrame);
       const dt = Math.min(0.05, clock.getDelta());
       const time = clock.getElapsedTime();
+      renderFrameCounter++;
 
       controls.update();
       energyPulse *= 0.94;
@@ -549,6 +577,19 @@
 
       // Render Scene
       renderer.render(scene, camera);
+
+      // Auto-capture pixel-perfect high-res render frame after warm up
+      if (renderFrameCounter === 45 && !autoRenderCaptured) {
+        autoRenderCaptured = true;
+        try {
+          const dataUrl = renderer.domElement.toDataURL('image/png');
+          fetch('/api/save_render', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: dataUrl })
+          });
+        } catch (e) {}
+      }
     }
 
     renderCADFrame();

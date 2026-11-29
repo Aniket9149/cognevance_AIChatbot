@@ -127,13 +127,13 @@ class QuantumNeuralCoreBlueprint {
     return new THREE.MeshPhysicalMaterial({
       color: colorHex,
       emissive: colorHex,
-      emissiveIntensity: 0.22,
-      roughness: 0.22,              // Blueprint Microfacet Roughness
-      metalness: 0.15,
-      clearcoat: 0.88,              // Blueprint Clearcoat Lacquer
-      clearcoatRoughness: 0.12,
+      emissiveIntensity: 0.06,
+      roughness: 0.26,              // Blueprint Microfacet Roughness
+      metalness: 0.35,              // Metallic reflectivity
+      clearcoat: 0.92,              // Blueprint Clearcoat Lacquer
+      clearcoatRoughness: 0.08,
       ior: 1.52,                    // Blueprint Fresnel Dielectric Index (eta = 1.52)
-      reflectivity: 0.88,           // Dual-lobe GGX Specular
+      reflectivity: 0.90,           // Dual-lobe GGX Specular
       transparent: isTransparent,
       opacity: opacityVal
     });
@@ -679,10 +679,10 @@ class QuantumNeuralCoreBlueprint {
     const originPos = new Float32Array(positions);
 
     const dotMat = new THREE.PointsMaterial({
-      size: 1.4,
+      size: 0.8,
       vertexColors: true,
       transparent: true,
-      opacity: 0.85
+      opacity: 0.55
     });
 
     const fibonacciPoints = new THREE.Points(dotGeom, dotMat);
