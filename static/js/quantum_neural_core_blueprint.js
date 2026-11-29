@@ -431,6 +431,8 @@ class QuantumNeuralCoreBlueprint {
     dotGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     dotGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
+    const originPos = new Float32Array(positions);
+
     const dotMat = new THREE.PointsMaterial({
       size: 1.4,
       vertexColors: true,
