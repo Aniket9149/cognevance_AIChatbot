@@ -5,63 +5,59 @@ title Cognevance Technologies - AI Chatbot System
 cls
 
 echo ============================================================
-echo   COGNEVANCE TECHNOLOGIES - AI & ML PROJECT LEVEL 2
+echo   COGNEVANCE TECHNOLOGIES - AI ^& ML PROJECT LEVEL 2
 echo   Intelligent AI Chatbot using Natural Language Processing
 echo   Candidate: Aniket
 echo ============================================================
 echo.
 
-:: 1. Check Python availability
-echo [1/5] Checking Python environment...
+:: 1. Check Python
+echo [1/4] Checking Python environment...
 python --version >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] Python is not detected in your PATH.
-    echo Please install Python 3.8 or higher from https://www.python.org/
+    echo Please install Python 3.8+ from https://www.python.org/
     pause
     exit /b 1
 )
 python --version
 
-:: 2. Setup Virtual Environment
+:: 2. Check if required packages are already available
 echo.
-echo [2/5] Setting up local virtual environment...
-if not exist "venv" (
-    echo Creating isolated virtual environment in .\venv...
-    python -m venv venv
+echo [2/4] Verifying NLP and web dependencies...
+python -c "import flask, sklearn, nltk, numpy" >nul 2>&1
+if errorlevel 1 (
+    echo Dependencies not found. Installing requirements (first run only, please wait)...
+    pip install -r requirements.txt --disable-pip-version-check
 ) else (
-    echo Virtual environment already exists.
+    echo All required packages are verified and ready.
 )
 
-:: 3. Activate Virtual Environment & Install Requirements
+:: 3. Check / Train NLP Model
 echo.
-echo [3/5] Activating environment and verifying dependencies...
-call venv\Scripts\activate.bat
-pip install -r requirements.txt --quiet --disable-pip-version-check
-
-:: 4. Verify / Train NLP Model
-echo.
-echo [4/5] Checking NLP intent classification model...
+echo [3/4] Checking NLP intent classification model...
 if not exist "models\chatbot_model.pkl" (
-    echo Model artifact missing. Training NLP pipeline from data\intents.json...
+    echo Model artifact missing. Training model from data\intents.json...
     python train.py
 ) else (
     echo Trained model artifact verified.
 )
 
-:: 5. Launch Browser & Server
+:: 4. Launch Browser & Server
 echo.
-echo [5/5] Launching 3D Neural Interface...
+echo [4/4] Launching 3D Neural Interface...
 echo Local Address: http://127.0.0.1:5000
 echo.
 echo ============================================================
-echo   Press CTRL+C in this terminal window to stop the server
+echo   Server is running! Default browser opening now.
+echo   Press CTRL+C in this terminal window to stop the server.
 echo ============================================================
 echo.
 
-:: Wait 1.5 seconds then pop open browser
+:: Open default browser
 start "" http://127.0.0.1:5000
 
-:: Run Flask App
+:: Run Flask server directly
 python app.py
 
 pause
