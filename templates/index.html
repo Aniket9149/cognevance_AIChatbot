@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Neural NLP 3D Interface - Cognevance AI Chatbot</title>
+  <title>Quantum Neural NLP Core - Cognevance AI Chatbot</title>
   <!-- Three.js Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- OrbitControls for full 360-degree mouse drag & zoom -->
+  <!-- OrbitControls for full 360-degree rotational physics -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
     :root {
-      --primary: #00f0ff;
-      --secondary: #7928ca;
-      --accent: #ff0080;
-      --bg-dark: #030712;
-      --panel-bg: rgba(6, 11, 25, 0.72);
-      --glass-border: rgba(0, 240, 255, 0.25);
+      --cyan-bright: #00f5ff;
+      --cyan-glow: rgba(0, 245, 255, 0.45);
+      --violet-neon: #9333ea;
+      --magenta-electric: #ec4899;
+      --obsidian-bg: #060913;
+      --glass-surface: rgba(8, 14, 30, 0.75);
+      --glass-border: rgba(0, 245, 255, 0.28);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
     }
 
     * {
@@ -24,15 +27,17 @@
       box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
-      background-color: var(--bg-dark);
-      color: #e2e8f0;
+      background-color: var(--obsidian-bg);
+      color: var(--text-main);
       overflow: hidden;
       width: 100vw;
       height: 100vh;
-      perspective: 1200px;
+      perspective: 1400px;
     }
 
     /* 3D WebGL Canvas Layer */
@@ -49,7 +54,7 @@
       cursor: grabbing;
     }
 
-    /* 3D Interactive HUD Master Container */
+    /* Interactive 3D Perspective UI Container */
     #ui-layer {
       position: absolute;
       top: 0;
@@ -61,43 +66,42 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 24px;
+      padding: 24px 28px;
       transform-style: preserve-3d;
-      transition: transform 0.15s cubic-bezier(0.2, 0, 0.2, 1);
+      transition: transform 0.12s cubic-bezier(0.2, 0, 0.2, 1);
     }
 
-    /* Top HUD Bar */
-    .hud-top {
+    /* Top HUD Navigation */
+    .hud-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       transform-style: preserve-3d;
     }
 
-    .hologram-card {
-      background: var(--panel-bg);
+    .brand-pod {
+      background: var(--glass-surface);
       border: 1px solid var(--glass-border);
-      border-radius: 12px;
-      padding: 12px 20px;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(0, 240, 255, 0.08);
+      border-radius: 14px;
+      padding: 12px 22px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 245, 255, 0.08);
       pointer-events: auto;
       transform-style: preserve-3d;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: all 0.25s cubic-bezier(0.2, 0, 0.2, 1);
+    }
+    .brand-pod:hover {
+      transform: translateZ(25px);
+      border-color: var(--cyan-bright);
+      box-shadow: 0 16px 45px rgba(0, 245, 255, 0.22), inset 0 0 25px rgba(0, 245, 255, 0.15);
     }
 
-    .hologram-card:hover {
-      border-color: rgba(0, 240, 255, 0.6);
-      box-shadow: 0 15px 40px rgba(0, 240, 255, 0.2), inset 0 0 20px rgba(0, 240, 255, 0.15);
-      transform: translateZ(20px);
-    }
-
-    .brand-title {
+    .brand-heading {
       font-size: 14px;
       font-weight: 800;
       letter-spacing: 2px;
       text-transform: uppercase;
-      background: linear-gradient(135deg, #00f0ff, #7928ca);
+      background: linear-gradient(135deg, #ffffff, var(--cyan-bright) 60%, var(--violet-neon));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       display: flex;
@@ -107,185 +111,189 @@
 
     .brand-sub {
       font-size: 11px;
-      color: #94a3b8;
-      margin-top: 2px;
-      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      letter-spacing: 0.6px;
     }
 
-    .hud-telemetry {
+    /* Top Telemetry Pills */
+    .telemetry-deck {
       display: flex;
-      gap: 14px;
+      gap: 12px;
       transform-style: preserve-3d;
     }
 
-    .telemetry-node {
-      background: rgba(6, 11, 25, 0.7);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 10px;
-      padding: 8px 16px;
+    .tele-card {
+      background: var(--glass-surface);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 9px 18px;
       text-align: center;
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(16px);
       pointer-events: auto;
-      transition: transform 0.2s ease;
+      transition: all 0.25s cubic-bezier(0.2, 0, 0.2, 1);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
     }
-    .telemetry-node:hover {
-      transform: translateZ(25px) scale(1.05);
-      border-color: var(--primary);
+    .tele-card:hover {
+      transform: translateZ(28px) scale(1.06);
+      border-color: var(--cyan-bright);
+      box-shadow: 0 12px 30px var(--cyan-glow);
     }
 
     .tele-label {
       font-size: 9px;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #64748b;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
     }
 
     .tele-val {
       font-size: 14px;
       font-weight: 700;
       font-family: "Courier New", monospace;
-      color: var(--primary);
-      text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+      color: var(--cyan-bright);
+      text-shadow: 0 0 12px var(--cyan-glow);
+      margin-top: 2px;
     }
 
-    /* 3D Motion Chat Terminal */
-    .chat-container-3d {
+    /* 3D Floating Holographic Chat Terminal */
+    .chat-terminal-3d {
       position: absolute;
       right: 28px;
-      top: 90px;
+      top: 96px;
       bottom: 28px;
-      width: 440px;
+      width: 450px;
       max-width: calc(100vw - 56px);
-      background: rgba(5, 9, 20, 0.85);
+      background: rgba(6, 11, 24, 0.82);
       border: 1px solid var(--glass-border);
-      border-radius: 18px;
-      backdrop-filter: blur(20px);
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), inset 0 0 25px rgba(0, 240, 255, 0.05);
+      border-radius: 20px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), inset 0 0 30px rgba(0, 245, 255, 0.06);
       pointer-events: auto;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       transform-style: preserve-3d;
-      transition: transform 0.2s cubic-bezier(0.2, 0, 0.2, 1);
+      transition: transform 0.15s cubic-bezier(0.2, 0, 0.2, 1);
     }
 
-    .chat-header {
-      padding: 16px 20px;
-      background: rgba(10, 18, 38, 0.6);
-      border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+    .terminal-header {
+      padding: 16px 22px;
+      background: rgba(12, 22, 45, 0.65);
+      border-bottom: 1px solid rgba(0, 245, 255, 0.18);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      transform: translateZ(15px);
+      transform: translateZ(18px);
     }
 
-    .ai-status {
+    .core-status {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.5px;
     }
 
-    .status-orb {
+    .pulsing-beacon {
       width: 10px;
       height: 10px;
       border-radius: 50%;
       background: #10b981;
-      box-shadow: 0 0 12px #10b981;
-      animation: pulseGlow 1.8s infinite;
+      box-shadow: 0 0 14px #10b981, 0 0 24px #10b981;
+      animation: beaconPulse 1.8s infinite;
     }
 
-    @keyframes pulseGlow {
+    @keyframes beaconPulse {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(0.85); opacity: 0.5; }
+      50% { transform: scale(0.85); opacity: 0.45; }
     }
 
-    /* Chat Messages Stream */
-    .chat-stream {
+    /* Conversation Message Stream */
+    .stream-viewport {
       flex: 1;
-      padding: 20px;
+      padding: 22px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
       transform-style: preserve-3d;
     }
 
-    .chat-stream::-webkit-scrollbar {
+    .stream-viewport::-webkit-scrollbar {
       width: 4px;
     }
-    .chat-stream::-webkit-scrollbar-thumb {
-      background: rgba(0, 240, 255, 0.25);
+    .stream-viewport::-webkit-scrollbar-thumb {
+      background: rgba(0, 245, 255, 0.35);
       border-radius: 4px;
     }
 
-    .msg-bubble {
+    .msg-node {
       max-width: 86%;
-      padding: 12px 16px;
+      padding: 13px 18px;
       border-radius: 14px;
       font-size: 13px;
       line-height: 1.55;
       user-select: text;
-      animation: msgPop 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      animation: nodeEnter 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
       transform-style: preserve-3d;
       transition: transform 0.2s ease;
     }
-    .msg-bubble:hover {
-      transform: translateZ(10px);
+    .msg-node:hover {
+      transform: translateZ(12px);
     }
 
-    @keyframes msgPop {
-      from { opacity: 0; transform: translateY(12px) scale(0.95); }
+    @keyframes nodeEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .msg-user {
       align-self: flex-end;
-      background: linear-gradient(135deg, #0284c7, #7928ca);
+      background: linear-gradient(135deg, #0284c7, var(--violet-neon));
       color: #ffffff;
       border-bottom-right-radius: 3px;
-      box-shadow: 0 6px 20px rgba(121, 40, 202, 0.3);
+      box-shadow: 0 8px 24px rgba(147, 51, 234, 0.35);
     }
 
     .msg-bot {
       align-self: flex-start;
-      background: rgba(13, 22, 45, 0.85);
-      border: 1px solid rgba(0, 240, 255, 0.25);
-      color: #f1f5f9;
+      background: rgba(14, 24, 48, 0.85);
+      border: 1px solid rgba(0, 245, 255, 0.25);
+      color: #f8fafc;
       border-bottom-left-radius: 3px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
     }
 
-    .msg-meta {
+    .msg-metadata {
       font-size: 10px;
-      font-family: monospace;
-      color: var(--primary);
-      margin-top: 6px;
-      padding-top: 4px;
-      border-top: 1px dashed rgba(0, 240, 255, 0.2);
+      font-family: "Courier New", monospace;
+      color: var(--cyan-bright);
+      margin-top: 7px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(0, 245, 255, 0.2);
       display: flex;
       justify-content: space-between;
     }
 
-    /* 3D Motion Interactive Chips */
-    .chips-bar {
-      padding: 10px 16px;
+    /* Action Suggestion Chips */
+    .chips-dock {
+      padding: 10px 18px;
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      border-top: 1px solid rgba(0, 240, 255, 0.1);
-      background: rgba(7, 13, 28, 0.5);
+      border-top: 1px solid rgba(0, 245, 255, 0.12);
+      background: rgba(7, 14, 30, 0.55);
       transform-style: preserve-3d;
     }
-    .chips-bar::-webkit-scrollbar { display: none; }
+    .chips-dock::-webkit-scrollbar { display: none; }
 
-    .chip-btn {
-      background: rgba(0, 240, 255, 0.08);
-      border: 1px solid rgba(0, 240, 255, 0.25);
+    .chip-pill {
+      background: rgba(0, 245, 255, 0.08);
+      border: 1px solid rgba(0, 245, 255, 0.28);
       color: #bae6fd;
-      padding: 6px 14px;
+      padding: 7px 15px;
       border-radius: 20px;
       font-size: 11px;
       font-weight: 500;
@@ -294,369 +302,436 @@
       transition: all 0.2s cubic-bezier(0.2, 0, 0.2, 1);
       transform-style: preserve-3d;
     }
-    .chip-btn:hover {
-      background: rgba(0, 240, 255, 0.25);
-      border-color: var(--primary);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
-      transform: translateZ(15px) scale(1.05);
+    .chip-pill:hover {
+      background: rgba(0, 245, 255, 0.28);
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 15px var(--cyan-glow);
+      transform: translateZ(18px) scale(1.05);
     }
 
-    /* Input Dock */
-    .input-dock {
-      padding: 14px 16px;
-      background: rgba(10, 18, 38, 0.9);
-      border-top: 1px solid rgba(0, 240, 255, 0.15);
+    /* Message Input Box */
+    .input-bar {
+      padding: 16px 18px;
+      background: rgba(10, 20, 42, 0.92);
+      border-top: 1px solid rgba(0, 245, 255, 0.18);
       display: flex;
-      gap: 10px;
-      transform: translateZ(15px);
+      gap: 12px;
+      transform: translateZ(18px);
     }
 
-    .input-field {
+    .query-field {
       flex: 1;
-      background: rgba(2, 6, 18, 0.7);
-      border: 1px solid rgba(0, 240, 255, 0.25);
+      background: rgba(2, 6, 20, 0.75);
+      border: 1px solid rgba(0, 245, 255, 0.28);
       border-radius: 10px;
-      padding: 11px 16px;
+      padding: 12px 18px;
       color: #ffffff;
       font-size: 13px;
       outline: none;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
     }
-    .input-field:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 15px rgba(0, 240, 255, 0.35);
-      background: rgba(2, 6, 18, 0.9);
+    .query-field:focus {
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.4);
+      background: rgba(2, 6, 20, 0.95);
     }
 
-    .send-action {
-      background: linear-gradient(135deg, #00f0ff, #0284c7);
-      color: #030712;
+    .submit-button {
+      background: linear-gradient(135deg, var(--cyan-bright), #0284c7);
+      color: #040814;
       border: none;
       border-radius: 10px;
-      padding: 0 20px;
+      padding: 0 22px;
       font-size: 13px;
       font-weight: 700;
+      letter-spacing: 0.5px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.2s cubic-bezier(0.2, 0, 0.2, 1);
       transform-style: preserve-3d;
     }
-    .send-action:hover {
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
-      transform: translateZ(10px) scale(1.04);
+    .submit-button:hover {
+      box-shadow: 0 0 25px var(--cyan-bright);
+      transform: translateZ(12px) scale(1.04);
     }
 
-    /* Bottom Left Instructions Overlay */
-    .hud-controls-info {
+    /* Bottom Left Info Panel */
+    .hud-guide {
       position: absolute;
       bottom: 24px;
-      left: 24px;
+      left: 28px;
       pointer-events: auto;
     }
-    .info-box {
-      background: rgba(6, 11, 25, 0.75);
+    .guide-box {
+      background: var(--glass-surface);
       border: 1px solid var(--glass-border);
-      border-radius: 10px;
-      padding: 12px 18px;
-      backdrop-filter: blur(12px);
-      font-family: monospace;
+      border-radius: 12px;
+      padding: 14px 20px;
+      backdrop-filter: blur(16px);
+      font-family: "Courier New", monospace;
       font-size: 11px;
-      color: #94a3b8;
+      color: var(--text-muted);
       line-height: 1.6;
-      transition: transform 0.2s;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: transform 0.25s ease, border-color 0.25s ease;
     }
-    .info-box:hover {
-      transform: translateZ(15px);
-      border-color: var(--primary);
+    .guide-box:hover {
+      transform: translateZ(20px);
+      border-color: var(--cyan-bright);
     }
-    .info-highlight {
-      color: var(--primary);
+    .highlight-txt {
+      color: var(--cyan-bright);
       font-weight: bold;
     }
   </style>
 </head>
 <body>
 
-  <!-- WebGL 3D Canvas -->
+  <!-- WebGL 3D Canvas Layer -->
   <div id="canvas-container"></div>
 
-  <!-- 3D Perspective UI Container -->
+  <!-- Interactive 3D Perspective UI Container -->
   <div id="ui-layer">
 
     <!-- Top Telemetry Header -->
-    <div class="hud-top">
-      <div class="hologram-card">
-        <div class="brand-title">
+    <div class="hud-header">
+      <div class="brand-pod">
+        <div class="brand-heading">
           <span>⚡</span> QUANTUM NEURAL NLP CORE
         </div>
         <div class="brand-sub">Cognevance AI & ML Level 2 - Procedural 3D Matrix</div>
       </div>
 
-      <div class="hud-telemetry">
-        <div class="telemetry-node">
+      <div class="telemetry-deck">
+        <div class="tele-card">
           <div class="tele-label">Detected Intent</div>
           <div id="tele-intent" class="tele-val">STANDBY</div>
         </div>
-        <div class="telemetry-node">
+        <div class="tele-card">
           <div class="tele-label">Confidence</div>
           <div id="tele-conf" class="tele-val">100.0%</div>
         </div>
-        <div class="telemetry-node">
-          <div class="tele-label">Inference Time</div>
+        <div class="tele-card">
+          <div class="tele-label">Inference Latency</div>
           <div id="tele-lat" class="tele-val">0.0 ms</div>
         </div>
       </div>
     </div>
 
-    <!-- Bottom Left 3D Controls Info -->
-    <div class="hud-controls-info">
-      <div class="info-box">
-        <div><span class="info-highlight">MOUSE DRAG:</span> Rotate 360-degree 3D holographic camera</div>
-        <div><span class="info-highlight">SCROLL WHEEL:</span> Zoom in / out of particle field</div>
-        <div><span class="info-highlight">CURSOR MOTION:</span> Real-time particle repulsion & 3D UI tilt</div>
-        <div style="margin-top: 4px; color: #cbd5e1;">Reviewer: Mr. Panda | Candidate: Aniket</div>
+    <!-- Bottom Left 3D Controls Guide -->
+    <div class="hud-guide">
+      <div class="guide-box">
+        <div><span class="highlight-txt">MOUSE HOVER:</span> Interactive magnetic particle repulsion & physics</div>
+        <div><span class="highlight-txt">CLICK & DRAG:</span> Full 360-degree rotational orbit around 3D mesh</div>
+        <div><span class="highlight-txt">SCROLL WHEEL:</span> Volumetric zoom through 3D neural coordinate space</div>
+        <div style="margin-top: 5px; color: #cbd5e1;">Architecture QA: Mr. Panda | Candidate: Aniket</div>
       </div>
     </div>
 
     <!-- 3D Floating Interactive Chat Terminal -->
-    <div id="chat-3d-box" class="chat-container-3d">
-      <div class="chat-header">
-        <div class="ai-status">
-          <div class="status-orb"></div>
-          <span>Neural Engine Online</span>
+    <div id="chat-terminal" class="chat-terminal-3d">
+      <div class="terminal-header">
+        <div class="core-status">
+          <div class="pulsing-beacon"></div>
+          <span>3D Neural Engine Active</span>
         </div>
         <span style="font-size: 11px; color: #64748b; font-family: monospace;">PORT: 5000</span>
       </div>
 
       <!-- Messages Stream -->
-      <div id="chat-stream" class="chat-stream">
-        <div class="msg-bubble msg-bot">
-          Greetings! I am your 3D NLP intelligence agent. Hover and drag to orbit the quantum 3D neural core. Type an inquiry to witness real-time vector inference!
-          <div class="msg-meta">
+      <div id="stream-viewport" class="stream-viewport">
+        <div class="msg-node msg-bot">
+          Greetings! I am your 3D NLP intelligence agent. Move your mouse across the central 3D mesh to trigger real-time particle physics, or drag to orbit in 360 degrees. What inquiry can I analyze for you?
+          <div class="msg-metadata">
             <span>INTENT: system_online</span>
             <span>CONFIDENCE: 100%</span>
           </div>
         </div>
       </div>
 
-      <!-- Quick Suggestion Chips -->
-      <div class="chips-bar">
-        <button class="chip-btn" onclick="sendChip('What is Natural Language Processing?')">What is NLP?</button>
-        <button class="chip-btn" onclick="sendChip('Explain Collaborative Filtering')">Explain Recommendations</button>
-        <button class="chip-btn" onclick="sendChip('Who created this project?')">Project Info</button>
-        <button class="chip-btn" onclick="sendChip('Who is Mr. Panda?')">Mr. Panda</button>
+      <!-- Suggestion Chips -->
+      <div class="chips-dock">
+        <button class="chip-pill" onclick="sendChip('What is Natural Language Processing?')">What is NLP?</button>
+        <button class="chip-pill" onclick="sendChip('Explain Collaborative Filtering')">Explain Recommendations</button>
+        <button class="chip-pill" onclick="sendChip('Who created this project?')">Project Info</button>
+        <button class="chip-pill" onclick="sendChip('Who is Mr. Panda?')">Mr. Panda</button>
       </div>
 
-      <!-- Input Field -->
-      <form class="input-dock" onsubmit="handleSend(event)">
-        <input type="text" id="chat-input" class="input-field" placeholder="Ask anything about NLP, ML, or algorithms..." autocomplete="off" />
-        <button type="submit" class="send-action">Send</button>
+      <!-- Input Form -->
+      <form class="input-bar" onsubmit="handleSend(event)">
+        <input type="text" id="query-input" class="query-field" placeholder="Inquire about NLP, ML, neural networks, or algorithms..." autocomplete="off" />
+        <button type="submit" class="submit-button">Send</button>
       </form>
     </div>
 
   </div>
 
   <!-- ======================================================== -->
-  <!-- 3D PROCEDURAL MATHEMATICAL WEBGL ENGINE                  -->
+  <!-- 3D VOLUMETRIC MESH & INTERACTIVE PARTICLE ENGINE         -->
   <!-- ======================================================== -->
   <script>
     /*
       Procedural 3D Quantum Neural Engine
-      Point-by-point coordinate calculation via Fibonacci lattice,
-      harmonic vector displacement, and cursor raycasting repulsion physics.
-      Architecture QA: Mr. Panda
+      - Multi-layer physical 3D volumetric mesh core
+      - High-resolution sharpened particle dots with custom canvas texture
+      - Real-time 3D Raycasting with magnetic cursor repulsion & spring elasticity
+      - Full 360-degree OrbitControls & 3D CSS perspective parallax
+      Verified & Reviewed with Mr. Panda
     */
 
     const container = document.getElementById('canvas-container');
     const uiLayer = document.getElementById('ui-layer');
-    const chatBox = document.getElementById('chat-3d-box');
+    const chatTerminal = document.getElementById('chat-terminal');
 
     // Scene & Camera
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x030712, 0.002);
+    scene.fog = new THREE.FogExp2(0x060913, 0.0018);
 
     const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 2000);
     camera.position.set(0, 0, 85);
 
-    // WebGL Renderer with High Precision & Specular Antialiasing
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    // Renderer: High Precision, Antialiased, Sharpened
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance"
+    });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.35;
     container.appendChild(renderer.domElement);
 
-    // OrbitControls: Allows full 360-degree rotation and zoom with mouse!
+    // OrbitControls: Full 360-degree rotation and zoom with mouse!
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
-    controls.rotateSpeed = 0.7;
+    controls.dampingFactor = 0.06;
+    controls.rotateSpeed = 0.75;
     controls.maxDistance = 180;
     controls.minDistance = 35;
     controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.4;
+    controls.autoRotateSpeed = 0.5;
 
-    // Dynamic Lights that illuminate 3D scene
-    const ambientLight = new THREE.AmbientLight(0x0f172a, 2.0);
+    // ----------------------------------------------------
+    // DYNAMIC 3D LIGHTING SYSTEM (UNIVERSAL COLOR BLENDING)
+    // ----------------------------------------------------
+    const ambientLight = new THREE.AmbientLight(0x0f172a, 2.5);
     scene.add(ambientLight);
 
-    const cyanLight = new THREE.PointLight(0x00f0ff, 3.5, 120);
-    cyanLight.position.set(30, 20, 40);
+    // Key Electric Cyan Light
+    const cyanLight = new THREE.PointLight(0x00f5ff, 4.0, 150);
+    cyanLight.position.set(45, 30, 50);
     scene.add(cyanLight);
 
-    const purpleLight = new THREE.PointLight(0x7928ca, 3.5, 120);
-    purpleLight.position.set(-30, -20, -40);
-    scene.add(purpleLight);
+    // Fill Deep Violet / Magenta Light
+    const violetLight = new THREE.PointLight(0x9333ea, 4.0, 150);
+    violetLight.position.set(-45, -30, -50);
+    scene.add(violetLight);
 
     // Dynamic Cursor Tracking Light
-    const cursorLight = new THREE.PointLight(0x00f0ff, 2.0, 60);
+    const cursorLight = new THREE.PointLight(0x00f5ff, 3.0, 75);
     scene.add(cursorLight);
 
     // ----------------------------------------------------
-    // LAYER 1: 3D INNER VOLUMETRIC GEODESIC STRUCTURAL CAGE
+    // LAYER 1: 3D VOLUMETRIC PHYSICAL MESH SPHERE
     // ----------------------------------------------------
-    const cageGeometry = new THREE.IcosahedronGeometry(18, 2);
-    const cageMaterial = new THREE.MeshStandardMaterial({
-      color: 0x00f0ff,
+    // Physical volumetric icosahedron mesh with faceted specular reflections
+    const meshGeom = new THREE.IcosahedronGeometry(20, 2);
+    const meshMat = new THREE.MeshStandardMaterial({
+      color: 0x051329,
+      emissive: 0x002f45,
+      emissiveIntensity: 0.4,
+      roughness: 0.15,
+      metalness: 0.85,
+      wireframe: false,
+      transparent: true,
+      opacity: 0.75
+    });
+    const solidMeshSphere = new THREE.Mesh(meshGeom, meshMat);
+    scene.add(solidMeshSphere);
+
+    // Glowing Wireframe Facet Lattice over the 3D mesh
+    const wireMat = new THREE.MeshBasicMaterial({
+      color: 0x00f5ff,
       wireframe: true,
       transparent: true,
-      opacity: 0.18,
-      emissive: 0x003344,
-      roughness: 0.2,
-      metalness: 0.8
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending
     });
-    const geodesicCage = new THREE.Mesh(cageGeometry, cageMaterial);
-    scene.add(geodesicCage);
+    const wireframeSphere = new THREE.Mesh(meshGeom, wireMat);
+    solidMeshSphere.add(wireframeSphere);
+
+    // Inner Glowing Core Sphere
+    const innerGeom = new THREE.SphereGeometry(12, 32, 32);
+    const innerMat = new THREE.MeshStandardMaterial({
+      color: 0x7928ca,
+      emissive: 0x7928ca,
+      emissiveIntensity: 0.8,
+      roughness: 0.1,
+      metalness: 0.5,
+      transparent: true,
+      opacity: 0.55
+    });
+    const innerCore = new THREE.Mesh(innerGeom, innerMat);
+    scene.add(innerCore);
 
     // ----------------------------------------------------
-    // LAYER 2: POINT-BY-POINT FIBONACCI SPHERE PARTICLE CLOUD (2,400 DOTS)
+    // LAYER 2: SHARPENED 3D PARTICLE DOTS (FIBONACCI LATTICE)
     // ----------------------------------------------------
-    const PARTICLE_COUNT = 2400;
-    const coreGeometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(PARTICLE_COUNT * 3);
-    const originalPositions = new Float32Array(PARTICLE_COUNT * 3);
-    const velocities = new Float32Array(PARTICLE_COUNT * 3);
-    const colors = new Float32Array(PARTICLE_COUNT * 3);
+    // Generate high-resolution sharpened radial glow texture via Canvas
+    function createSharpDotTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 1)');      // Hot white center
+      grad.addColorStop(0.25, 'rgba(0, 245, 255, 0.95)');  // Electric cyan
+      grad.addColorStop(0.65, 'rgba(147, 51, 234, 0.45)'); // Deep violet fringe
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');             // Sharp transparent boundary
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.generateMipmaps = true;
+      return tex;
+    }
+
+    const sharpTexture = createSharpDotTexture();
+
+    const DOT_COUNT = 2800;
+    const dotGeometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(DOT_COUNT * 3);
+    const originPos = new Float32Array(DOT_COUNT * 3);
+    const velocities = new Float32Array(DOT_COUNT * 3);
+    const colors = new Float32Array(DOT_COUNT * 3);
 
     const phi = (1 + Math.sqrt(5)) / 2; // Golden Ratio
-    const radius = 24.0;
+    const dotRadius = 25.5;
 
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      // Coordinate computation: Fibonacci spherical lattice
+    for (let i = 0; i < DOT_COUNT; i++) {
+      // Point-by-point Fibonacci sphere lattice calculations
       const theta = 2 * Math.PI * i / phi;
-      const yNorm = 1 - (i / (PARTICLE_COUNT - 1)) * 2;
+      const yNorm = 1 - (i / (DOT_COUNT - 1)) * 2;
       const radiusAtY = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
 
-      const px = Math.cos(theta) * radiusAtY * radius;
-      const py = yNorm * radius;
-      const pz = Math.sin(theta) * radiusAtY * radius;
+      const px = Math.cos(theta) * radiusAtY * dotRadius;
+      const py = yNorm * dotRadius;
+      const pz = Math.sin(theta) * radiusAtY * dotRadius;
 
       positions[i * 3 + 0] = px;
       positions[i * 3 + 1] = py;
       positions[i * 3 + 2] = pz;
 
-      originalPositions[i * 3 + 0] = px;
-      originalPositions[i * 3 + 1] = py;
-      originalPositions[i * 3 + 2] = pz;
+      originPos[i * 3 + 0] = px;
+      originPos[i * 3 + 1] = py;
+      originPos[i * 3 + 2] = pz;
 
-      // Color gradient: Electric Cyan to Vivid Magenta
+      // Color Gradient: Blending Cyan to Vibrant Violet/Pink
       const grad = (yNorm + 1.0) / 2.0;
-      colors[i * 3 + 0] = 0.1 + 0.9 * grad; // R
-      colors[i * 3 + 1] = 0.9 - 0.7 * grad; // G
-      colors[i * 3 + 2] = 1.0;              // B
+      colors[i * 3 + 0] = 0.15 + 0.85 * grad; // R
+      colors[i * 3 + 1] = 0.95 - 0.75 * grad; // G
+      colors[i * 3 + 2] = 1.0;                // B
     }
 
-    coreGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    coreGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    dotGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    dotGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-    const particleMaterial = new THREE.PointsMaterial({
-      size: 1.4,
+    const dotMaterial = new THREE.PointsMaterial({
+      size: 1.8,
+      map: sharpTexture,
       vertexColors: true,
       transparent: true,
-      opacity: 0.9,
-      blending: THREE.AdditiveBlending
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
     });
 
-    const particleCloud = new THREE.Points(coreGeometry, particleMaterial);
-    scene.add(particleCloud);
+    const interactiveDotCloud = new THREE.Points(dotGeometry, dotMaterial);
+    scene.add(interactiveDotCloud);
 
     // ----------------------------------------------------
-    // LAYER 3: 3D PROCEDURAL EXTRUDED GYROSCOPIC TORUS RINGS
+    // LAYER 3: 3D EXTRUDED GYROSCOPIC GIMBAL TORUS RINGS
     // ----------------------------------------------------
-    function create3DTorusRing(radius, tubeRadius, colorHex) {
-      const ringGeom = new THREE.TorusGeometry(radius, tubeRadius, 16, 120);
+    function createGimbalRing(r, tube, colorHex, tiltX, tiltY) {
+      const ringGeom = new THREE.TorusGeometry(r, tube, 20, 140);
       const ringMat = new THREE.MeshStandardMaterial({
         color: colorHex,
         emissive: colorHex,
-        emissiveIntensity: 0.35,
+        emissiveIntensity: 0.45,
+        roughness: 0.15,
+        metalness: 0.9,
         wireframe: true,
         transparent: true,
-        opacity: 0.4
+        opacity: 0.45
       });
-      return new THREE.Mesh(ringGeom, ringMat);
+      const ringMesh = new THREE.Mesh(ringGeom, ringMat);
+      ringMesh.rotation.x = tiltX;
+      ringMesh.rotation.y = tiltY;
+      return ringMesh;
     }
 
-    const ringX = create3DTorusRing(34, 0.4, 0x00f0ff);
-    const ringY = create3DTorusRing(40, 0.4, 0x7928ca);
-    const ringZ = create3DTorusRing(46, 0.35, 0xff0080);
+    const gimbal1 = createGimbalRing(36, 0.45, 0x00f5ff, Math.PI / 3, Math.PI / 6);
+    const gimbal2 = createGimbalRing(42, 0.45, 0x9333ea, -Math.PI / 4, Math.PI / 4);
+    const gimbal3 = createGimbalRing(48, 0.35, 0xec4899, Math.PI / 6, -Math.PI / 3);
 
-    ringX.rotation.x = Math.PI / 3;
-    ringY.rotation.y = Math.PI / 4;
-    ringZ.rotation.z = Math.PI / 6;
-
-    scene.add(ringX);
-    scene.add(ringY);
-    scene.add(ringZ);
+    scene.add(gimbal1);
+    scene.add(gimbal2);
+    scene.add(gimbal3);
 
     // ----------------------------------------------------
-    // LAYER 4: 3D ORBITING SATELLITE CRYSTALS
+    // LAYER 4: 8 3D ORBITING SATELLITE CRYSTALS
     // ----------------------------------------------------
     const SATELLITE_COUNT = 8;
     const satellites = [];
-    const satGeom = new THREE.OctahedronGeometry(1.6, 0);
+    const crystalGeom = new THREE.OctahedronGeometry(1.8, 0);
 
     for (let s = 0; s < SATELLITE_COUNT; s++) {
-      const satMat = new THREE.MeshStandardMaterial({
-        color: 0x00f0ff,
-        emissive: 0x00f0ff,
-        emissiveIntensity: 0.6,
+      const crystalMat = new THREE.MeshStandardMaterial({
+        color: 0x00f5ff,
+        emissive: 0x00f5ff,
+        emissiveIntensity: 0.7,
         roughness: 0.1,
-        metalness: 0.9
+        metalness: 0.95
       });
-      const sat = new THREE.Mesh(satGeom, satMat);
-      sat.userData = {
-        orbitRadius: 36 + (s % 3) * 6,
-        orbitSpeed: 0.3 + (s * 0.08),
-        orbitAngle: (s / SATELLITE_COUNT) * Math.PI * 2,
-        tilt: (s * 0.4)
+      const crystal = new THREE.Mesh(crystalGeom, crystalMat);
+      crystal.userData = {
+        radius: 38 + (s % 3) * 6,
+        speed: 0.35 + (s * 0.08),
+        angle: (s / SATELLITE_COUNT) * Math.PI * 2,
+        inclination: s * 0.45
       };
-      scene.add(sat);
-      satellites.push(sat);
+      scene.add(crystal);
+      satellites.push(crystal);
     }
 
     // ----------------------------------------------------
     // MOUSE INTERACTION & 3D RAYCASTING PHYSICS
     // ----------------------------------------------------
     const raycaster = new THREE.Raycaster();
-    const mouseNorm = new THREE.Vector2(-999, -999);
-    let rawMouseX = 0;
-    let rawMouseY = 0;
-    let energyPulse = 0.0;
+    const mouseCoord = new THREE.Vector2(-999, -999);
+    let normMouseX = 0;
+    let normMouseY = 0;
+    let energyExcitement = 0.0;
 
     window.addEventListener('mousemove', (e) => {
-      rawMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-      rawMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      normMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      normMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
 
-      mouseNorm.x = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseNorm.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      mouseCoord.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseCoord.y = -(e.clientY / window.innerHeight) * 2 + 1;
 
-      // Update cursor 3D light
-      cursorLight.position.set(rawMouseX * 45, -rawMouseY * 35, 30);
+      // Update Cursor 3D Light
+      cursorLight.position.set(normMouseX * 50, -normMouseY * 38, 35);
 
-      // 3D Motion Graphics on UI Components (Parallax Tilt!)
-      const tiltX = (-rawMouseY * 14).toFixed(2);
-      const tiltY = (rawMouseX * 14).toFixed(2);
-      uiLayer.style.transform = `rotateX(${tiltX * 0.4}deg) rotateY(${tiltY * 0.4}deg)`;
-      chatBox.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateZ(25px)`;
+      // 3D Parallax Motion Graphics on UI Components
+      const tiltX = (-normMouseY * 16).toFixed(2);
+      const tiltY = (normMouseX * 16).toFixed(2);
+      uiLayer.style.transform = `rotateX(${tiltX * 0.35}deg) rotateY(${tiltY * 0.35}deg)`;
+      chatTerminal.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateZ(30px)`;
+    });
+
+    // Shockwave pulse on click
+    window.addEventListener('mousedown', () => {
+      energyExcitement = 2.8;
     });
 
     window.addEventListener('resize', () => {
@@ -666,124 +741,129 @@
     });
 
     // ----------------------------------------------------
-    // MASTER ANIMATION & PHYSICS LOOP
+    // MASTER ANIMATION LOOP (PHYSICS & RENDERING)
     // ----------------------------------------------------
     const clock = new THREE.Clock();
 
-    function renderLoop() {
-      requestAnimationFrame(renderLoop);
+    function animateFrame() {
+      requestAnimationFrame(animateFrame);
       const time = clock.getElapsedTime();
 
-      // Controls update
+      // Update controls damping
       controls.update();
 
-      // Decay energy pulse smoothly
-      energyPulse *= 0.96;
+      // Smooth decay of excitement
+      energyExcitement *= 0.965;
 
-      // Rotate Geodesic Cage & Rings
-      geodesicCage.rotation.x = time * 0.1;
-      geodesicCage.rotation.y = time * 0.15;
+      // Rotate 3D Volumetric Mesh Sphere
+      solidMeshSphere.rotation.y = time * 0.18;
+      solidMeshSphere.rotation.x = Math.sin(time * 0.12) * 0.15;
 
-      ringX.rotation.x += 0.005;
-      ringX.rotation.y += 0.003;
+      // Rotate Inner Core
+      innerCore.rotation.y = -time * 0.3;
+      innerCore.scale.setScalar(1.0 + Math.sin(time * 3.0) * 0.08 + energyExcitement * 0.2);
 
-      ringY.rotation.y += 0.004;
-      ringY.rotation.z += 0.006;
+      // Rotate Gimbal Rings
+      gimbal1.rotation.x += 0.006;
+      gimbal1.rotation.y += 0.004;
 
-      ringZ.rotation.z += 0.005;
-      ringZ.rotation.x -= 0.004;
+      gimbal2.rotation.y += 0.005;
+      gimbal2.rotation.z += 0.007;
+
+      gimbal3.rotation.z += 0.006;
+      gimbal3.rotation.x -= 0.005;
 
       // Orbit Satellites
-      satellites.forEach((sat, idx) => {
+      satellites.forEach((sat) => {
         const u = sat.userData;
-        const currentAngle = u.orbitAngle + time * u.orbitSpeed;
-        sat.position.x = Math.cos(currentAngle) * u.orbitRadius;
-        sat.position.y = Math.sin(currentAngle) * Math.sin(u.tilt) * u.orbitRadius;
-        sat.position.z = Math.sin(currentAngle) * Math.cos(u.tilt) * u.orbitRadius;
+        const curAngle = u.angle + time * u.speed;
+        sat.position.x = Math.cos(curAngle) * u.radius;
+        sat.position.y = Math.sin(curAngle) * Math.sin(u.inclination) * u.radius;
+        sat.position.z = Math.sin(curAngle) * Math.cos(u.inclination) * u.radius;
 
-        sat.rotation.x += 0.02;
-        sat.rotation.y += 0.03;
+        sat.rotation.x += 0.03;
+        sat.rotation.y += 0.04;
       });
 
-      // 3D Raycasting & Particle Motion Physics
-      raycaster.setFromCamera(mouseNorm, camera);
+      // 3D Raycasting & Interactive Particle Physics
+      raycaster.setFromCamera(mouseCoord, camera);
       const ray = raycaster.ray;
 
-      const posArray = coreGeometry.attributes.position.array;
+      const posArr = dotGeometry.attributes.position.array;
 
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
+      for (let i = 0; i < DOT_COUNT; i++) {
         const i3 = i * 3;
-        const ox = originalPositions[i3 + 0];
-        const oy = originalPositions[i3 + 1];
-        const oz = originalPositions[i3 + 2];
+        const ox = originPos[i3 + 0];
+        const oy = originPos[i3 + 1];
+        const oz = originPos[i3 + 2];
 
-        // Complex harmonic displacement
-        const harmonic = Math.sin(time * 2.0 + ox * 0.12 + oy * 0.08) * (1.0 + energyPulse * 5.0);
-        const scale = 1.0 + (harmonic / radius);
+        // Harmonic breath calculation
+        const harmonic = Math.sin(time * 2.2 + ox * 0.15 + oy * 0.1) * (0.8 + energyExcitement * 4.5);
+        const scale = 1.0 + (harmonic / dotRadius);
 
         let targetX = ox * scale;
         let targetY = oy * scale;
         let targetZ = oz * scale;
 
-        // Mouse Ray Repulsion Physics (Particles scatter on hover!)
-        const pVec = new THREE.Vector3(posArray[i3], posArray[i3 + 1], posArray[i3 + 2]);
+        // Physical Mouse Ray Repulsion (DOTS SCATTER ON CURSOR HOVER!)
+        const pVec = new THREE.Vector3(posArr[i3], posArr[i3 + 1], posArr[i3 + 2]);
         const distToRay = ray.distanceToPoint(pVec);
 
-        if (distToRay < 16.0) {
-          const repelForce = (1.0 - distToRay / 16.0) * 12.0;
+        if (distToRay < 18.0) {
+          const repelForce = (1.0 - distToRay / 18.0) * 16.0;
           const dir = pVec.clone().sub(ray.origin).normalize();
           targetX += dir.x * repelForce;
           targetY += dir.y * repelForce;
           targetZ += dir.z * repelForce;
         }
 
-        // Spring-damping interpolation toward target
-        posArray[i3 + 0] += (targetX - posArray[i3 + 0]) * 0.08;
-        posArray[i3 + 1] += (targetY - posArray[i3 + 1]) * 0.08;
-        posArray[i3 + 2] += (targetZ - posArray[i3 + 2]) * 0.08;
+        // Elastic Spring-Damping towards target
+        posArr[i3 + 0] += (targetX - posArr[i3 + 0]) * 0.09;
+        posArr[i3 + 1] += (targetY - posArr[i3 + 1]) * 0.09;
+        posArr[i3 + 2] += (targetZ - posArr[i3 + 2]) * 0.09;
       }
 
-      coreGeometry.attributes.position.needsUpdate = true;
+      dotGeometry.attributes.position.needsUpdate = true;
 
       // Render Scene
       renderer.render(scene, camera);
     }
 
-    renderLoop();
+    animateFrame();
 
     // ----------------------------------------------------
     // CHAT & REST API INTEGRATION
     // ----------------------------------------------------
-    const chatStream = document.getElementById('chat-stream');
-    const chatInput = document.getElementById('chat-input');
+    const streamViewport = document.getElementById('stream-viewport');
+    const queryInput = document.getElementById('query-input');
     const teleIntent = document.getElementById('tele-intent');
     const teleConf = document.getElementById('tele-conf');
     const teleLat = document.getElementById('tele-lat');
 
-    function appendMessage(text, isUser, meta = null) {
-      const bubble = document.createElement('div');
-      bubble.className = `msg-bubble ${isUser ? 'msg-user' : 'msg-bot'}`;
-      bubble.textContent = text;
+    function appendMessage(text, isUser, metadata = null) {
+      const node = document.createElement('div');
+      node.className = `msg-node ${isUser ? 'msg-user' : 'msg-bot'}`;
+      node.textContent = text;
 
-      if (meta && !isUser) {
+      if (metadata && !isUser) {
         const metaDiv = document.createElement('div');
-        metaDiv.className = 'msg-meta';
-        metaDiv.innerHTML = `<span>INTENT: ${meta.intent}</span><span>CONFIDENCE: ${meta.confidence}%</span>`;
-        bubble.appendChild(metaDiv);
+        metaDiv.className = 'msg-metadata';
+        metaDiv.innerHTML = `<span>INTENT: ${metadata.intent}</span><span>CONFIDENCE: ${metadata.confidence}%</span>`;
+        node.appendChild(metaDiv);
       }
 
-      chatStream.appendChild(bubble);
-      chatStream.scrollTop = chatStream.scrollHeight;
+      streamViewport.appendChild(node);
+      streamViewport.scrollTop = streamViewport.scrollHeight;
     }
 
-    async function sendMessage(text) {
+    async function sendQuery(text) {
       if (!text.trim()) return;
 
       appendMessage(text, true);
-      chatInput.value = '';
+      queryInput.value = '';
 
-      // High excitement wave burst in 3D Core
-      energyPulse = 2.0;
+      // Trigger violent energy pulse across 3D dots
+      energyExcitement = 2.4;
 
       try {
         const response = await fetch('/api/chat', {
@@ -793,20 +873,20 @@
         });
         const data = await response.json();
 
-        // Update 3D HUD Telemetry
+        // Update HUD Telemetry
         teleIntent.textContent = (data.intent || 'UNKNOWN').toUpperCase();
         teleConf.textContent = `${data.confidence || 0}%`;
         teleLat.textContent = `${data.latency_ms || 0} ms`;
 
         // Secondary reaction burst
-        energyPulse = 3.5;
+        energyExcitement = 3.6;
 
         setTimeout(() => {
           appendMessage(data.response, false, {
             intent: data.intent,
             confidence: data.confidence
           });
-        }, 200);
+        }, 220);
 
       } catch (err) {
         appendMessage("Error communicating with NLP engine. Please verify the Flask server is running.", false);
@@ -815,13 +895,13 @@
 
     function handleSend(e) {
       e.preventDefault();
-      const text = chatInput.value;
-      sendMessage(text);
+      const text = queryInput.value;
+      sendQuery(text);
     }
 
     function sendChip(text) {
-      chatInput.value = text;
-      sendMessage(text);
+      queryInput.value = text;
+      sendQuery(text);
     }
   </script>
 </body>
