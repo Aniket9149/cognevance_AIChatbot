@@ -3,49 +3,51 @@
  * COGNEVANCE TECHNOLOGIES - ARTIFICIAL INTELLIGENCE & MACHINE LEARNING
  * LEVEL 2: INTELLIGENT AI CHATBOT SYSTEM
  *
- * 3D ULTRA-DENSE QUANTUM NEURAL CORE BLUEPRINT STRUCTURE (V3.0)
+ * 3D ULTRA-DENSE QUANTUM NEURAL CORE BLUEPRINT STRUCTURE (V3.0 - REFINED)
  * Architectural Blueprint Specification: 360K Geometric Linework CAD Model
  * Candidate: Aniket
  * Quality Assurance & Architectural Verification: Mr. Panda
  * ============================================================================
  *
- * This module defines the EXACT three-dimensional geometric structure of the 
- * Quantum Neural Core as specified in the master CAD engineering blueprint:
- *
- * 1. TRIPLE-AXIS DUAL-RAIL GIMBAL SYSTEM (Heavy concentric dual tracks + cross struts)
- * 2. GRADUATED VERNIER CALIBRATION DIAL (0° to 360° tick divisions & radii dimensions)
- * 3. STEPPED APERTURE COLLAR SYSTEM (Top/Front/Side orthographic multi-ring lens collar)
- * 4. CUTAWAY HEMISPHERICAL LATTICE & CONCENTRIC INTERNAL RINGS (Section A-A)
- * 5. ULTRA-DENSE GEODESIC WIREFRAME SPHERE (Triangular icosphere lattice)
- * 6. FIBONACCI GOLDEN SPIRAL POINT DISTRIBUTION (Algorithmic coordinate nodes)
- * 7. CENTRAL QUANTUM NUCLEUS SPHERE (r = 24.000mm, r = 12.000mm)
- * 8. CAD ORTHOGRAPHIC AXES & DIMENSION CALLOUT VECTORS (±0.002mm tolerance indicators)
- *
- * PURE GEOMETRIC LINEWORK (NO OPAQUE SHADERS / NO TEXTURE MAPS / NO MUDDY RENDERS).
+ * KEY BLUEPRINT ENHANCEMENTS:
+ * 1. THICK DUAL-RAIL GIMBAL ORBITS (Physical 3D Torus Rails & Cylindrical Struts)
+ * 2. QUAD-LAYER CONCENTRIC CORE SYSTEM (Exact Blueprint: Core formed by 4 Nested Dynamic Rings)
+ *    - Layer 1 (r = 6.0mm): Quantum Singularity Core & Vertex Nucleus
+ *    - Layer 2 (r = 12.0mm): Stepped Resonator Core Ring with Spoke Ribs
+ *    - Layer 3 (r = 18.0mm): Harmonic Quadrant Core Ring with Geodesic Bracing
+ *    - Layer 4 (r = 24.0mm): Primary Calibrated Core Ring with Vernier Degree Ticks
+ * 3. ZERO STATIC WIREFRAMES: All 4 core layers, collars, and geodesic shells are
+ *    continuously animated with differential kinetic counter-rotations.
+ * 4. THICK VERNIER CALIBRATION DIAL (0° to 360° Bold Graduation Tracks)
+ * 5. FIBONACCI DENSE COORDINATE ARRAY (6,400 Vertices with Interactive Physics)
+ * 6. DIMENSION CALLOUT LEADER LINES (r = 24.0, 26.0, 34.0, 36.0mm ±0.002mm)
  */
 
 class QuantumNeuralCoreBlueprint {
   constructor(options = {}) {
     this.options = Object.assign({
-      radiusCore: 24.0,           // Blueprint MAT-01 radius: r = 24.000mm
-      radiusShell: 26.0,          // Blueprint MAT-02 radius: r = 26.000mm
-      radiusGimbalInner: 34.0,    // Blueprint MAT-03 radius: r = 34.000mm
-      radiusGimbalOuter: 36.0,    // Blueprint MAT-03 radius: r = 36.000mm
-      radiusVernierDial: 38.0,    // Outer vernier dial ring
+      radiusCore1: 6.0,           // Core Layer 1 (Nucleus)
+      radiusCore2: 12.0,          // Core Layer 2 (Inner Ring)
+      radiusCore3: 18.0,          // Core Layer 3 (Mid Ring)
+      radiusCore4: 24.0,          // Core Layer 4 (Primary Core Boundary MAT-01)
+      radiusShell: 26.0,          // Geodesic Outer Shell MAT-02
+      radiusGimbalInner: 34.0,    // Gimbal Track Inner MAT-03
+      radiusGimbalOuter: 36.0,    // Gimbal Track Outer MAT-03
+      radiusVernierDial: 38.5,    // Outer Vernier Graduation Scale
       colorCyan: 0x00f5ff,        // Blueprint primary cyan
       colorWhite: 0xffffff,       // Calibration ticks & dimension text
-      colorBlueMuted: 0x1e4976,   // Internal structure & baseline rings
-      colorAxisX: 0x00f5ff,       // Orthographic X axis
-      colorAxisY: 0x10b981,       // Orthographic Y axis
-      colorAxisZ: 0xec4899        // Orthographic Z axis
+      colorBlueMuted: 0x0284c7,   // Internal structure rings
+      colorAxisX: 0x00f5ff,
+      colorAxisY: 0x10b981,
+      colorAxisZ: 0xec4899
     }, options);
 
     this.rootGroup = new THREE.Group();
     this.rootGroup.name = "QuantumNeuralCore_CAD_Structure";
 
-    // Sub-groups for structural isolation and inspection
+    // Structural Sub-Groups
     this.gimbalGroup = new THREE.Group();
-    this.gimbalGroup.name = "DualRail_Gimbal_System";
+    this.gimbalGroup.name = "Thick_DualRail_Gimbal_System";
 
     this.vernierGroup = new THREE.Group();
     this.vernierGroup.name = "Vernier_Calibration_Dial";
@@ -53,8 +55,19 @@ class QuantumNeuralCoreBlueprint {
     this.collarGroup = new THREE.Group();
     this.collarGroup.name = "Stepped_Aperture_Collar";
 
-    this.cutawayCoreGroup = new THREE.Group();
-    this.cutawayCoreGroup.name = "Cutaway_Hemisphere_Lattice";
+    // 4 CONCENTRIC DYNAMIC CORE RINGS (AS SPECIFIED IN BLUEPRINT)
+    this.fourCoreSystem = new THREE.Group();
+    this.fourCoreSystem.name = "Four_Concentric_Core_Rings";
+
+    this.coreLayer1 = new THREE.Group(); // r = 6.0mm
+    this.coreLayer2 = new THREE.Group(); // r = 12.0mm
+    this.coreLayer3 = new THREE.Group(); // r = 18.0mm
+    this.coreLayer4 = new THREE.Group(); // r = 24.0mm
+
+    this.fourCoreSystem.add(this.coreLayer1);
+    this.fourCoreSystem.add(this.coreLayer2);
+    this.fourCoreSystem.add(this.coreLayer3);
+    this.fourCoreSystem.add(this.coreLayer4);
 
     this.geodesicGroup = new THREE.Group();
     this.geodesicGroup.name = "UltraDense_Geodesic_Wireframe";
@@ -68,12 +81,12 @@ class QuantumNeuralCoreBlueprint {
     this.rootGroup.add(this.gimbalGroup);
     this.rootGroup.add(this.vernierGroup);
     this.rootGroup.add(this.collarGroup);
-    this.rootGroup.add(this.cutawayCoreGroup);
+    this.rootGroup.add(this.fourCoreSystem);
     this.rootGroup.add(this.geodesicGroup);
     this.rootGroup.add(this.fibonacciGroup);
     this.rootGroup.add(this.dimensionGroup);
 
-    // Build the blueprint line-by-line according to CAD specifications
+    // Build the blueprint line-by-line
     this._buildAllStructures();
   }
 
@@ -81,10 +94,10 @@ class QuantumNeuralCoreBlueprint {
   // MASTER BUILD PIPELINE
   // ==========================================================================
   _buildAllStructures() {
-    this._buildCalibratedVernierDial();
-    this._buildDualRailGimbalSystem();
+    this._buildThickVernierDial();
+    this._buildThickDualRailGimbalSystem();
     this._buildSteppedApertureCollar();
-    this._buildCutawayCoreAndConcentricRings();
+    this._buildFourConcentricCoreRings();
     this._buildUltraDenseGeodesicWireframe();
     this._buildFibonacciLatticeDistribution();
     this._buildDimensionLeaderLines();
@@ -92,46 +105,42 @@ class QuantumNeuralCoreBlueprint {
   }
 
   // ==========================================================================
-  // 1. GRADUATED VERNIER CALIBRATION DIAL (Outer Degree Ring & Vernier Ticks)
+  // 1. THICK GRADUATED VERNIER CALIBRATION DIAL (Outer Degree Scale)
   // Exact match to blueprint outer calibrated scale with 0° - 360° markings
   // ==========================================================================
-  _buildCalibratedVernierDial() {
+  _buildThickVernierDial() {
     const rOuter = this.options.radiusVernierDial;
-    const rInner = this.options.radiusVernierDial - 1.2;
-    const segments = 360;
+    const rInner = this.options.radiusVernierDial - 1.4;
 
-    // Dual boundary circular tracks for vernier dial
-    const outerRingPts = [];
-    const innerRingPts = [];
-    for (let i = 0; i <= segments; i++) {
-      const theta = (i / segments) * Math.PI * 2;
-      outerRingPts.push(new THREE.Vector3(Math.cos(theta) * rOuter, Math.sin(theta) * rOuter, 0));
-      innerRingPts.push(new THREE.Vector3(Math.cos(theta) * rInner, Math.sin(theta) * rInner, 0));
-    }
+    // THICK Physical Outer Boundary Track (Torus Geometry: 0.38mm tube thickness)
+    const thickOuterTrack = new THREE.Mesh(
+      new THREE.TorusGeometry(rOuter, 0.38, 8, 200),
+      new THREE.MeshBasicMaterial({ color: this.options.colorCyan })
+    );
+    this.vernierGroup.add(thickOuterTrack);
 
-    const matOuter = new THREE.LineBasicMaterial({ color: this.options.colorCyan, linewidth: 2, transparent: true, opacity: 0.85 });
-    const matInner = new THREE.LineBasicMaterial({ color: this.options.colorCyan, linewidth: 1, transparent: true, opacity: 0.5 });
-
-    const outerLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(outerRingPts), matOuter);
-    const innerLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(innerRingPts), matInner);
-    this.vernierGroup.add(outerLine);
-    this.vernierGroup.add(innerLine);
+    // THICK Inner Concentric Boundary Rail
+    const thickInnerTrack = new THREE.Mesh(
+      new THREE.TorusGeometry(rInner, 0.26, 8, 200),
+      new THREE.MeshBasicMaterial({ color: this.options.colorCyan, transparent: true, opacity: 0.6 })
+    );
+    this.vernierGroup.add(thickInnerTrack);
 
     // Vernier degree tick marks:
-    // - Major ticks every 30° (Length: 2.2mm)
-    // - Medium ticks every 10° (Length: 1.4mm)
-    // - Minor ticks every 2° (Length: 0.8mm)
+    // - Major ticks every 30° (Length: 2.6mm, bold)
+    // - Medium ticks every 10° (Length: 1.6mm)
+    // - Minor ticks every 2° (Length: 0.9mm)
     const tickPoints = [];
     for (let deg = 0; deg < 360; deg += 2) {
       const rad = (deg * Math.PI) / 180;
       const cos = Math.cos(rad);
       const sin = Math.sin(rad);
 
-      let tickLen = 0.7;
+      let tickLen = 0.9;
       if (deg % 30 === 0) {
-        tickLen = 2.2;
+        tickLen = 2.8;
       } else if (deg % 10 === 0) {
-        tickLen = 1.4;
+        tickLen = 1.8;
       }
 
       tickPoints.push(new THREE.Vector3(cos * rOuter, sin * rOuter, 0));
@@ -141,51 +150,54 @@ class QuantumNeuralCoreBlueprint {
     const tickGeom = new THREE.BufferGeometry().setFromPoints(tickPoints);
     const tickMat = new THREE.LineSegments(tickGeom, new THREE.LineBasicMaterial({
       color: this.options.colorWhite,
+      linewidth: 2,
       transparent: true,
-      opacity: 0.75
+      opacity: 0.9
     }));
     this.vernierGroup.add(tickMat);
   }
 
   // ==========================================================================
-  // 2. TRIPLE-AXIS DUAL-RAIL GIMBAL SYSTEM (Heavy Structural Truss Rings)
+  // 2. THICK DUAL-RAIL GIMBAL ORBIT SYSTEM (Heavy Concentric Truss Rings)
   // Exact match to blueprint dual-rail concentric tracks with cross-struts
+  // Built with real 3D physical thickness so lines are never 1px thin!
   // ==========================================================================
-  _buildDualRailGimbalSystem() {
-    const buildDualRailTrussRing = (radiusBase, railGap, strutIntervalDeg, tiltEuler, colorHex) => {
+  _buildThickDualRailGimbalSystem() {
+    const buildThickDualRailRing = (radiusBase, railGap, strutIntervalDeg, tiltEuler, colorHex) => {
       const ringGroup = new THREE.Group();
-      const segments = 180;
       const r1 = radiusBase - railGap / 2;
       const r2 = radiusBase + railGap / 2;
+      const tubeRadius = 0.44; // Bold 3D thickness
 
-      // Rail 1 (Inner) and Rail 2 (Outer)
-      const pts1 = [];
-      const pts2 = [];
-      for (let i = 0; i <= segments; i++) {
-        const theta = (i / segments) * Math.PI * 2;
-        pts1.push(new THREE.Vector3(Math.cos(theta) * r1, Math.sin(theta) * r1, 0));
-        pts2.push(new THREE.Vector3(Math.cos(theta) * r2, Math.sin(theta) * r2, 0));
-      }
+      // Thick Rail 1 (Inner)
+      const innerRail = new THREE.Mesh(
+        new THREE.TorusGeometry(r1, tubeRadius, 8, 180),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+      ringGroup.add(innerRail);
 
-      const railMat = new THREE.LineBasicMaterial({ color: colorHex, linewidth: 2, transparent: true, opacity: 0.85 });
-      ringGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts1), railMat));
-      ringGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts2), railMat));
+      // Thick Rail 2 (Outer)
+      const outerRail = new THREE.Mesh(
+        new THREE.TorusGeometry(r2, tubeRadius, 8, 180),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+      ringGroup.add(outerRail);
 
-      // Connecting cross struts / rungs between rails (structural CAD look)
-      const strutPoints = [];
+      // Cylindrical Structural Cross-Struts / Rungs connecting Rail 1 and Rail 2
       const step = (strutIntervalDeg * Math.PI) / 180;
-      for (let t = 0; t < Math.PI * 2; t += step) {
-        strutPoints.push(new THREE.Vector3(Math.cos(t) * r1, Math.sin(t) * r1, 0));
-        strutPoints.push(new THREE.Vector3(Math.cos(t) * r2, Math.sin(t) * r2, 0));
-      }
+      const strutGeom = new THREE.CylinderGeometry(0.24, 0.24, railGap, 6);
+      const strutMat = new THREE.MeshBasicMaterial({ color: this.options.colorWhite });
 
-      const strutGeom = new THREE.BufferGeometry().setFromPoints(strutPoints);
-      const strutMat = new THREE.LineSegments(strutGeom, new THREE.LineBasicMaterial({
-        color: this.options.colorWhite,
-        transparent: true,
-        opacity: 0.65
-      }));
-      ringGroup.add(strutMat);
+      for (let t = 0; t < Math.PI * 2; t += step) {
+        const midR = (r1 + r2) / 2;
+        const posX = Math.cos(t) * midR;
+        const posY = Math.sin(t) * midR;
+
+        const strut = new THREE.Mesh(strutGeom, strutMat);
+        strut.position.set(posX, posY, 0);
+        strut.rotation.z = t + Math.PI / 2; // Orient along radial vector
+        ringGroup.add(strut);
+      }
 
       // Apply 3D Euler tilt matching the blueprint transformation matrices
       ringGroup.rotation.copy(tiltEuler);
@@ -193,30 +205,30 @@ class QuantumNeuralCoreBlueprint {
     };
 
     // Gimbal 1: Polar / Tilted Orbit Ring (Euler angles from blueprint: [1, 0.707, 0])
-    const gimbalAlpha = buildDualRailTrussRing(
+    const gimbalAlpha = buildThickDualRailRing(
       this.options.radiusGimbalOuter,
-      1.6,
+      1.8,
       5,
       new THREE.Euler(Math.PI / 4, Math.PI / 6, 0),
       this.options.colorCyan
     );
 
     // Gimbal 2: Equatorial Dual-Rail Ring (r = 34.000mm)
-    const gimbalBeta = buildDualRailTrussRing(
+    const gimbalBeta = buildThickDualRailRing(
       this.options.radiusGimbalInner,
-      1.4,
+      1.6,
       6,
       new THREE.Euler(0, 0, 0),
       this.options.colorCyan
     );
 
-    // Gimbal 3: Transverse Counter-Ring
-    const gimbalGamma = buildDualRailTrussRing(
-      this.options.radiusGimbalInner + 1.0,
-      1.4,
+    // Gimbal 3: Transverse Stabilizer Orbit Ring
+    const gimbalGamma = buildThickDualRailRing(
+      this.options.radiusGimbalInner + 1.2,
+      1.6,
       6,
       new THREE.Euler(-Math.PI / 3, Math.PI / 4, Math.PI / 8),
-      0x00d0ff
+      0x38bdf8
     );
 
     this.gimbalGroup.add(gimbalAlpha);
@@ -229,37 +241,28 @@ class QuantumNeuralCoreBlueprint {
   // Exact match to TOP, FRONT, and SIDE projections in the blueprint
   // ==========================================================================
   _buildSteppedApertureCollar() {
-    // The collar protrudes along an axis oriented at approx (45° elevation, 45° azimuth)
     const collarAxis = new THREE.Vector3(0.6, 0.65, 0.45).normalize();
     const upVector = new THREE.Vector3(0, 0, 1);
     const quat = new THREE.Quaternion().setFromUnitVectors(upVector, collarAxis);
 
     const steps = [
-      { radius: 13.5, height: 18.0, color: this.options.colorCyan },
-      { radius: 11.2, height: 20.0, color: this.options.colorWhite },
-      { radius: 9.0,  height: 21.5, color: this.options.colorCyan },
-      { radius: 6.5,  height: 22.5, color: this.options.colorWhite } // Inner aperture bore
+      { radius: 13.5, height: 18.0, tube: 0.32, color: this.options.colorCyan },
+      { radius: 11.2, height: 20.0, tube: 0.28, color: this.options.colorWhite },
+      { radius: 9.0,  height: 21.5, tube: 0.26, color: this.options.colorCyan },
+      { radius: 6.5,  height: 22.8, tube: 0.24, color: this.options.colorWhite }
     ];
 
     const collarLocal = new THREE.Group();
 
-    // Concentric Circular Steps
+    // Thick Concentric Circular Steps
     for (let s = 0; s < steps.length; s++) {
       const st = steps[s];
-      const pts = [];
-      const numPts = 96;
-      for (let i = 0; i <= numPts; i++) {
-        const theta = (i / numPts) * Math.PI * 2;
-        pts.push(new THREE.Vector3(Math.cos(theta) * st.radius, Math.sin(theta) * st.radius, st.height));
-      }
-      const geom = new THREE.BufferGeometry().setFromPoints(pts);
-      const mat = new THREE.Line(geom, new THREE.LineBasicMaterial({
-        color: st.color,
-        linewidth: 1.5,
-        transparent: true,
-        opacity: 0.9
-      }));
-      collarLocal.add(mat);
+      const stepMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(st.radius, st.tube, 8, 120),
+        new THREE.MeshBasicMaterial({ color: st.color })
+      );
+      stepMesh.position.set(0, 0, st.height);
+      collarLocal.add(stepMesh);
     }
 
     // Longitudinal Connecting Ribs (CAD generator lines along collar snout)
@@ -282,96 +285,148 @@ class QuantumNeuralCoreBlueprint {
     const ribMat = new THREE.LineSegments(ribGeom, new THREE.LineBasicMaterial({
       color: this.options.colorCyan,
       transparent: true,
-      opacity: 0.45
+      opacity: 0.6
     }));
     collarLocal.add(ribMat);
 
-    // Apply 3D orientation quaternion to point collar along blueprint angle
     collarLocal.quaternion.copy(quat);
     this.collarGroup.add(collarLocal);
+    this.collarSnout = collarLocal;
   }
 
   // ==========================================================================
-  // 4. CUTAWAY HEMISPHERICAL LATTICE & CONCENTRIC INTERNAL RINGS (Section A-A)
-  // Exact match to cutaway hemisphere section in blueprint
+  // 4. FOUR CONCENTRIC DYNAMIC CORE RINGS (EXACT BLUEPRINT SPECIFICATION)
+  // "Core char core se bana hai, char ring se bana hai ek core"
+  // None of these are static; all are dynamically animated with differential spin!
   // ==========================================================================
-  _buildCutawayCoreAndConcentricRings() {
-    // Internal concentric structural rings (MAT-01 / Core internal strata)
-    const concentricRadii = [8.0, 12.0, 16.0, 20.0, 24.0];
-    const ringMat = new THREE.LineBasicMaterial({
-      color: this.options.colorCyan,
-      linewidth: 1,
+  _buildFourConcentricCoreRings() {
+    // ------------------------------------------------------------------------
+    // CORE RING LAYER 1: Innermost Quantum Singularity Core (r = 6.0mm)
+    // ------------------------------------------------------------------------
+    const r1 = this.options.radiusCore1;
+    // Thick central circular core torus ring
+    const ring1Mesh = new THREE.Mesh(
+      new THREE.TorusGeometry(r1, 0.28, 8, 96),
+      new THREE.MeshBasicMaterial({ color: this.options.colorWhite })
+    );
+    this.coreLayer1.add(ring1Mesh);
+
+    // Orthogonal meridian cross ring for Layer 1
+    const ring1Orthogonal = new THREE.Mesh(
+      new THREE.TorusGeometry(r1, 0.22, 8, 96),
+      new THREE.MeshBasicMaterial({ color: this.options.colorCyan, transparent: true, opacity: 0.75 })
+    );
+    ring1Orthogonal.rotation.x = Math.PI / 2;
+    this.coreLayer1.add(ring1Orthogonal);
+
+    // Inner wireframe nucleus octahedron
+    const nucGeom = new THREE.WireframeGeometry(new THREE.OctahedronGeometry(r1 * 0.75, 1));
+    const nucMat = new THREE.LineSegments(nucGeom, new THREE.LineBasicMaterial({
+      color: 0xffffff,
       transparent: true,
-      opacity: 0.6
-    });
+      opacity: 0.9
+    }));
+    this.coreLayer1.add(nucMat);
 
-    for (let r of concentricRadii) {
-      // XY plane concentric circle
-      const ptsXY = [];
-      // XZ plane concentric circle
-      const ptsXZ = [];
-      const segs = 96;
-      for (let i = 0; i <= segs; i++) {
-        const t = (i / segs) * Math.PI * 2;
-        ptsXY.push(new THREE.Vector3(Math.cos(t) * r, Math.sin(t) * r, 0));
-        ptsXZ.push(new THREE.Vector3(Math.cos(t) * r, 0, Math.sin(t) * r));
-      }
-      this.cutawayCoreGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsXY), ringMat));
-      this.cutawayCoreGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsXZ), ringMat));
+    // Central Singularity Vertex Point
+    const pointGeom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0)]);
+    const pointMat = new THREE.PointsMaterial({ color: 0xffffff, size: 5.0 });
+    this.coreLayer1.add(new THREE.Points(pointGeom, pointMat));
+
+    // ------------------------------------------------------------------------
+    // CORE RING LAYER 2: Stepped Resonator Core Ring (r = 12.0mm)
+    // ------------------------------------------------------------------------
+    const r2 = this.options.radiusCore2;
+    const ring2Mesh = new THREE.Mesh(
+      new THREE.TorusGeometry(r2, 0.32, 8, 128),
+      new THREE.MeshBasicMaterial({ color: this.options.colorCyan })
+    );
+    this.coreLayer2.add(ring2Mesh);
+
+    // Radial spoke rungs inside Layer 2 (16 internal spokes)
+    const spokeLines = [];
+    const spokeCount = 16;
+    for (let i = 0; i < spokeCount; i++) {
+      const theta = (i / spokeCount) * Math.PI * 2;
+      spokeLines.push(new THREE.Vector3(Math.cos(theta) * (r1 + 0.5), Math.sin(theta) * (r1 + 0.5), 0));
+      spokeLines.push(new THREE.Vector3(Math.cos(theta) * (r2 - 0.5), Math.sin(theta) * (r2 - 0.5), 0));
     }
+    const spokeGeom = new THREE.BufferGeometry().setFromPoints(spokeLines);
+    const spokeMat = new THREE.LineSegments(spokeGeom, new THREE.LineBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.7
+    }));
+    this.coreLayer2.add(spokeMat);
 
-    // Cutaway Quadrant Edges (The 90-degree wedge cut lines visible in orthographic section)
-    const cutEdgeLines = [
-      // Cut plane along +X axis
-      new THREE.Vector3(0, 0, 0), new THREE.Vector3(this.options.radiusShell, 0, 0),
-      // Cut plane along +Y axis
-      new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, this.options.radiusShell, 0),
-      // Cut plane along +Z axis
-      new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, this.options.radiusShell),
-      // Outer arc edge on XY plane
-      ...this._generateArcPoints(0, Math.PI / 2, this.options.radiusShell, 'xy'),
-      // Outer arc edge on YZ plane
-      ...this._generateArcPoints(0, Math.PI / 2, this.options.radiusShell, 'yz'),
-      // Outer arc edge on XZ plane
-      ...this._generateArcPoints(0, Math.PI / 2, this.options.radiusShell, 'xz')
+    // ------------------------------------------------------------------------
+    // CORE RING LAYER 3: Harmonic Quadrant Core Ring (r = 18.0mm)
+    // ------------------------------------------------------------------------
+    const r3 = this.options.radiusCore3;
+    const ring3Mesh = new THREE.Mesh(
+      new THREE.TorusGeometry(r3, 0.36, 8, 140),
+      new THREE.MeshBasicMaterial({ color: this.options.colorCyan })
+    );
+    this.coreLayer3.add(ring3Mesh);
+
+    // Secondary tilted stabilizer ring inside Layer 3
+    const ring3Tilt = new THREE.Mesh(
+      new THREE.TorusGeometry(r3 - 0.8, 0.24, 8, 140),
+      new THREE.MeshBasicMaterial({ color: this.options.colorWhite, transparent: true, opacity: 0.6 })
+    );
+    ring3Tilt.rotation.x = Math.PI / 4;
+    this.coreLayer3.add(ring3Tilt);
+
+    // Cutaway quadrant sector lines (matching blueprint section A-A)
+    const cutLines = [
+      new THREE.Vector3(0, 0, 0), new THREE.Vector3(r3, 0, 0),
+      new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, r3, 0),
+      new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, r3)
     ];
-
-    const cutGeom = new THREE.BufferGeometry().setFromPoints(cutEdgeLines);
+    const cutGeom = new THREE.BufferGeometry().setFromPoints(cutLines);
     const cutMat = new THREE.LineSegments(cutGeom, new THREE.LineBasicMaterial({
       color: this.options.colorWhite,
-      linewidth: 2,
+      linewidth: 2
+    }));
+    this.coreLayer3.add(cutMat);
+
+    // ------------------------------------------------------------------------
+    // CORE RING LAYER 4: Primary Calibrated Core Ring (r = 24.0mm MAT-01)
+    // ------------------------------------------------------------------------
+    const r4 = this.options.radiusCore4;
+    // Dual boundary rails for core layer 4
+    const ring4Outer = new THREE.Mesh(
+      new THREE.TorusGeometry(r4 + 0.6, 0.38, 8, 160),
+      new THREE.MeshBasicMaterial({ color: this.options.colorCyan })
+    );
+    const ring4Inner = new THREE.Mesh(
+      new THREE.TorusGeometry(r4 - 0.6, 0.30, 8, 160),
+      new THREE.MeshBasicMaterial({ color: this.options.colorCyan, transparent: true, opacity: 0.7 })
+    );
+    this.coreLayer4.add(ring4Outer);
+    this.coreLayer4.add(ring4Inner);
+
+    // Vernier degree tick divisions every 15 degrees on Core Ring 4
+    const coreTicks = [];
+    for (let d = 0; d < 360; d += 15) {
+      const rad = (d * Math.PI) / 180;
+      coreTicks.push(new THREE.Vector3(Math.cos(rad) * (r4 - 0.8), Math.sin(rad) * (r4 - 0.8), 0));
+      coreTicks.push(new THREE.Vector3(Math.cos(rad) * (r4 + 1.2), Math.sin(rad) * (r4 + 1.2), 0));
+    }
+    const coreTickGeom = new THREE.BufferGeometry().setFromPoints(coreTicks);
+    const coreTickMat = new THREE.LineSegments(coreTickGeom, new THREE.LineBasicMaterial({
+      color: this.options.colorWhite,
       transparent: true,
       opacity: 0.85
     }));
-    this.cutawayCoreGroup.add(cutMat);
-  }
-
-  _generateArcPoints(startAngle, endAngle, radius, plane) {
-    const pts = [];
-    const steps = 32;
-    for (let i = 0; i < steps; i++) {
-      const a1 = startAngle + (i / steps) * (endAngle - startAngle);
-      const a2 = startAngle + ((i + 1) / steps) * (endAngle - startAngle);
-      if (plane === 'xy') {
-        pts.push(new THREE.Vector3(Math.cos(a1) * radius, Math.sin(a1) * radius, 0));
-        pts.push(new THREE.Vector3(Math.cos(a2) * radius, Math.sin(a2) * radius, 0));
-      } else if (plane === 'yz') {
-        pts.push(new THREE.Vector3(0, Math.cos(a1) * radius, Math.sin(a1) * radius));
-        pts.push(new THREE.Vector3(0, Math.cos(a2) * radius, Math.sin(a2) * radius));
-      } else if (plane === 'xz') {
-        pts.push(new THREE.Vector3(Math.cos(a1) * radius, 0, Math.sin(a1) * radius));
-        pts.push(new THREE.Vector3(Math.cos(a2) * radius, 0, Math.sin(a2) * radius));
-      }
-    }
-    return pts;
+    this.coreLayer4.add(coreTickMat);
   }
 
   // ==========================================================================
-  // 5. ULTRA-DENSE GEODESIC WIREFRAME SPHERE (360K Resolution Geometry)
-  // Exact match to high-density triangular wireframe lines on sphere surface
+  // 5. ULTRA-DENSE GEODESIC WIREFRAME SPHERE (360K Linework)
+  // Geodesic icosphere shell with pure triangular CAD lines
   // ==========================================================================
   _buildUltraDenseGeodesicWireframe() {
-    // High-subdivision Icosahedron wireframe (generates pure triangular CAD facets)
     const icosphereGeom = new THREE.IcosahedronGeometry(this.options.radiusShell, 4);
     const wireframeGeom = new THREE.WireframeGeometry(icosphereGeom);
 
@@ -383,14 +438,14 @@ class QuantumNeuralCoreBlueprint {
     }));
     this.geodesicGroup.add(wireframeMat);
 
-    // Inner Concentric Geodesic Core Lattice (r = 24.000mm)
-    const innerGeom = new THREE.IcosahedronGeometry(this.options.radiusCore, 3);
+    // Concentric Inner Geodesic Lattice (r = 24.0mm)
+    const innerGeom = new THREE.IcosahedronGeometry(this.options.radiusCore4, 3);
     const innerWire = new THREE.WireframeGeometry(innerGeom);
     const innerMat = new THREE.LineSegments(innerWire, new THREE.LineBasicMaterial({
       color: 0x0284c7,
       linewidth: 1,
       transparent: true,
-      opacity: 0.4
+      opacity: 0.45
     }));
     this.geodesicGroup.add(innerMat);
   }
@@ -421,7 +476,7 @@ class QuantumNeuralCoreBlueprint {
       positions[i * 3 + 1] = py;
       positions[i * 3 + 2] = pz;
 
-      // Color gradation cyan to crisp white at the poles
+      // Color gradation cyan to crisp white at poles
       const grad = Math.abs(yNorm);
       colors[i * 3 + 0] = 0.0 + 0.9 * grad; // R
       colors[i * 3 + 1] = 0.95 + 0.05 * grad; // G
@@ -431,6 +486,7 @@ class QuantumNeuralCoreBlueprint {
     dotGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     dotGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
+    // Properly clone original positions for spring-damping physics
     const originPos = new Float32Array(positions);
 
     const dotMat = new THREE.PointsMaterial({
@@ -457,7 +513,6 @@ class QuantumNeuralCoreBlueprint {
   _buildDimensionLeaderLines() {
     const leaderLines = [];
 
-    // Helper for leader lines with elbow and arrow mark
     const addLeader = (targetRadius, angleDeg, elbowLength, labelText) => {
       const rad = (angleDeg * Math.PI) / 180;
       const startX = Math.cos(rad) * targetRadius;
@@ -490,7 +545,6 @@ class QuantumNeuralCoreBlueprint {
       ));
     };
 
-    // Blueprint leader callouts:
     addLeader(24.0, 55, 10, "r = 24.000mm");
     addLeader(26.0, 40, 12, "r = 26.000mm");
     addLeader(34.0, 220, 10, "r = 34.000mm");
@@ -500,23 +554,19 @@ class QuantumNeuralCoreBlueprint {
     const leaderMat = new THREE.LineSegments(leaderGeom, new THREE.LineBasicMaterial({
       color: this.options.colorWhite,
       transparent: true,
-      opacity: 0.8
+      opacity: 0.85
     }));
     this.dimensionGroup.add(leaderMat);
   }
 
   // ==========================================================================
   // 8. CAD ORTHOGRAPHIC COORDINATE AXES (X, Y, Z Reference Frame)
-  // Exact match to blueprint bottom-right XYZ triad indicator
   // ==========================================================================
   _buildOrthographicCoordinateAxes() {
-    const axisLength = 48.0;
+    const axisLength = 50.0;
     const axesLines = [
-      // X Axis (Cyan)
       new THREE.Vector3(0, 0, 0), new THREE.Vector3(axisLength, 0, 0),
-      // Y Axis (Green)
       new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, axisLength, 0),
-      // Z Axis (Magenta)
       new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, axisLength)
     ];
 
@@ -525,38 +575,70 @@ class QuantumNeuralCoreBlueprint {
       color: this.options.colorCyan,
       linewidth: 1.5,
       transparent: true,
-      opacity: 0.7
+      opacity: 0.75
     }));
     this.rootGroup.add(axisMat);
   }
 
   // ==========================================================================
-  // UPDATE / ANIMATION STEP & MOUSE INTERACTION PHYSICS
-  // Purely geometric line updates with kinetic spring-damping physics
+  // UPDATE / DYNAMIC ANIMATION & MOUSE INTERACTION PHYSICS
+  // ZERO STATIC WIREFRAMES: All 4 core rings & gimbals dynamically rotate!
   // ==========================================================================
   update(time = 0, ray = null, energyPulse = 0.0) {
+    // 1. ROTATE THICK GIMBAL ORBITS
     if (this.gimbalGroup) {
       this.gimbalGroup.children.forEach((gimbal, idx) => {
-        const speed = (idx % 2 === 0 ? 1 : -1) * 0.003 * (idx + 1);
+        const speed = (idx % 2 === 0 ? 1 : -1) * 0.005 * (idx + 1);
         gimbal.rotation.z += speed;
       });
     }
 
-    if (this.cutawayCoreGroup) {
-      this.cutawayCoreGroup.rotation.y = time * 0.08;
+    // 2. DYNAMICALLY ANIMATE ALL 4 CORE RINGS (ZERO STATIC SHAPES)
+    // Layer 1 (r = 6.0mm Nucleus Singularity) - Fast counter-spin
+    if (this.coreLayer1) {
+      this.coreLayer1.rotation.y = -time * 0.65;
+      this.coreLayer1.rotation.x = time * 0.35;
+      const pulseScale = 1.0 + Math.sin(time * 3.0) * 0.05 + energyPulse * 0.15;
+      this.coreLayer1.scale.setScalar(pulseScale);
     }
 
+    // Layer 2 (r = 12.0mm Resonator Ring) - Medium spin on Z & Y
+    if (this.coreLayer2) {
+      this.coreLayer2.rotation.z = time * 0.38;
+      this.coreLayer2.rotation.y = -time * 0.22;
+    }
+
+    // Layer 3 (r = 18.0mm Harmonic Quadrant Ring) - Precision precession
+    if (this.coreLayer3) {
+      this.coreLayer3.rotation.y = time * 0.24;
+      this.coreLayer3.rotation.x = Math.sin(time * 0.3) * 0.20;
+    }
+
+    // Layer 4 (r = 24.0mm Primary Core Boundary) - Steady primary counter-rotation
+    if (this.coreLayer4) {
+      this.coreLayer4.rotation.y = -time * 0.16;
+      this.coreLayer4.rotation.z = Math.cos(time * 0.22) * 0.14;
+    }
+
+    // 3. ANIMATE STEPPED APERTURE COLLAR SNOUT
+    if (this.collarSnout) {
+      this.collarSnout.rotation.z = time * 0.18;
+      this.collarSnout.rotation.y = Math.sin(time * 0.15) * 0.12;
+    }
+
+    // 4. ANIMATE GEODESIC WIREFRAME SHELL (NO STATIC LATTICE)
     if (this.geodesicGroup) {
-      this.geodesicGroup.rotation.y = time * 0.05;
-      this.geodesicGroup.rotation.x = Math.sin(time * 0.05) * 0.05;
+      this.geodesicGroup.rotation.y = time * 0.10;
+      this.geodesicGroup.rotation.x = Math.sin(time * 0.12) * 0.07;
     }
 
+    // 5. ANIMATE FIBONACCI POINT LATTICE
     if (this.fibonacciGroup) {
-      this.fibonacciGroup.rotation.y = time * 0.05;
-      this.fibonacciGroup.rotation.x = Math.sin(time * 0.05) * 0.05;
+      this.fibonacciGroup.rotation.y = time * 0.08;
+      this.fibonacciGroup.rotation.x = Math.sin(time * 0.08) * 0.06;
     }
 
-    // Dynamic mouse pointer repulsion on Fibonacci lattice points
+    // 6. DYNAMIC MOUSE POINTER REPULSION ON FIBONACCI COORDINATE POINTS
     if (this.dotGeom && this.originPos) {
       const posArr = this.dotGeom.attributes.position.array;
       const count = this.dotCount;
@@ -581,8 +663,8 @@ class QuantumNeuralCoreBlueprint {
           const pVec = new THREE.Vector3(posArr[i3], posArr[i3 + 1], posArr[i3 + 2]);
           const distToRay = ray.distanceToPoint(pVec);
 
-          if (distToRay < 18.0) {
-            const repelForce = (1.0 - distToRay / 18.0) * 16.0;
+          if (distToRay < 20.0) {
+            const repelForce = (1.0 - distToRay / 20.0) * 18.0;
             const dir = pVec.clone().sub(ray.origin).normalize();
             targetX += dir.x * repelForce;
             targetY += dir.y * repelForce;
@@ -591,22 +673,22 @@ class QuantumNeuralCoreBlueprint {
         }
 
         // Spring-damping interpolation
-        posArr[i3 + 0] += (targetX - posArr[i3 + 0]) * 0.09;
-        posArr[i3 + 1] += (targetY - posArr[i3 + 1]) * 0.09;
-        posArr[i3 + 2] += (targetZ - posArr[i3 + 2]) * 0.09;
+        posArr[i3 + 0] += (targetX - posArr[i3 + 0]) * 0.10;
+        posArr[i3 + 1] += (targetY - posArr[i3 + 1]) * 0.10;
+        posArr[i3 + 2] += (targetZ - posArr[i3 + 2]) * 0.10;
       }
 
       this.dotGeom.attributes.position.needsUpdate = true;
     }
   }
 
-  // Retrieve the master Three.js object group for scene integration
+  // Retrieve master Three.js object group
   get3DObject() {
     return this.rootGroup;
   }
 }
 
-// Export for module systems or global window attachment
+// Export for module systems or global window
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { QuantumNeuralCoreBlueprint };
 } else if (typeof window !== 'undefined') {
