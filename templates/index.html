@@ -308,27 +308,36 @@
 
       <div class="cad-specs-deck">
         <div class="cad-spec-cell">
-          <div class="spec-key">Render Mode</div>
-          <div class="spec-val">PURE WIREFRAME</div>
+          <div class="spec-key">VELOCITY (v)</div>
+          <div id="metric-vel" class="spec-val" style="color: #38bdf8;">12.4 m/s</div>
         </div>
         <div class="cad-spec-cell">
-          <div class="spec-key">Linework</div>
-          <div class="spec-val">360K RESOLUTION</div>
+          <div class="spec-key">ACCELERATION (a)</div>
+          <div id="metric-acc" class="spec-val" style="color: #ec4899;">-4.2 m/s²</div>
         </div>
         <div class="cad-spec-cell">
-          <div class="spec-key">Node Density</div>
-          <div class="spec-val">6,400 VERTICES</div>
+          <div class="spec-key">MOTION KINEMATICS</div>
+          <div class="spec-val">DHO + EULER-LAGRANGE</div>
+        </div>
+        <div class="cad-spec-cell">
+          <div class="spec-key">RESOLUTION</div>
+          <div class="spec-val">360K MESH</div>
         </div>
       </div>
     </div>
 
-    <!-- Bottom Blueprint Legend -->
+    <!-- Bottom Blueprint Legend & Audio/NLP FFT Spectrum -->
     <div class="cad-legend">
-      <div class="legend-box">
-        <div><span class="legend-highlight">MAT-01:</span> Stepped Aperture Collar & Concentric Rings (r = 8.0 to 24.0mm)</div>
-        <div><span class="legend-highlight">MAT-02:</span> Geodesic Triangular Lattice & Fibonacci Coordinate Array (360K Mesh)</div>
-        <div><span class="legend-highlight">MAT-03:</span> Triple-Axis Dual-Rail Gimbal Rings with Structural Cross-Struts (r = 34.0, 36.0mm)</div>
-        <div><span class="legend-highlight">MAT-04:</span> Graduated Vernier Dial with 360° Calibration Ticks & Dimension Leaders</div>
+      <div class="legend-box" style="max-width: 540px;">
+        <div style="font-size: 11px; font-weight: bold; color: var(--bp-cyan); margin-bottom: 6px; display: flex; justify-content: space-between;">
+          <span>AUDIO / NLP KINETIC WAVEFORM FFT SPECTRUM</span>
+          <span id="fft-status" style="color: #10b981; font-weight: normal;">[IDLE]</span>
+        </div>
+        <canvas id="fft-canvas" width="480" height="34" style="width: 100%; height: 34px; background: rgba(3, 10, 24, 0.7); border: 1px solid rgba(0, 245, 255, 0.25); border-radius: 4px; margin-bottom: 8px;"></canvas>
+        <div><span class="legend-highlight">MAT-01:</span> Stepped Aperture Collar & 4 Concentric Core Rings (Coaxial Separation)</div>
+        <div><span class="legend-highlight">MAT-02:</span> 360° Radial Cursor Collision Flux Vector Field (Cyan-Violet Gradient)</div>
+        <div><span class="legend-highlight">MAT-03:</span> Thick Dual-Rail Gimbal Orbits with Mechanical Cylindrical Axle Bosses</div>
+        <div><span class="legend-highlight">MAT-04:</span> Inverse-Square Spatial Flux Ripples & Fibonacci 6,400 Particle Lattice</div>
         <div style="margin-top: 4px; color: #94a3b8;">Candidate: Aniket | QA & Architecture: Mr. Panda</div>
       </div>
     </div>
@@ -443,23 +452,78 @@
     });
 
     // ----------------------------------------------------
-    // MASTER RENDERING LOOP (PURE CAD BLUEPRINT - NO OPAQUE SHADERS)
+    // LIVE AUDIO / NLP FFT SPECTRUM VISUALIZER (FROM BLUEPRINT)
+    // ----------------------------------------------------
+    const fftCanvas = document.getElementById('fft-canvas');
+    const fftCtx = fftCanvas ? fftCanvas.getContext('2d') : null;
+    const fftStatus = document.getElementById('fft-status');
+    let fftMode = 'IDLE'; // IDLE | LISTENING | TOKEN TRANSMISSION
+    const numFftBars = 48;
+    const fftHeights = new Float32Array(numFftBars);
+
+    function drawFftSpectrum(time, pulse) {
+      if (!fftCtx) return;
+      fftCtx.clearRect(0, 0, fftCanvas.width, fftCanvas.height);
+
+      const barWidth = fftCanvas.width / numFftBars;
+      const isTransmission = fftMode === 'TOKEN TRANSMISSION' || pulse > 0.5;
+
+      for (let i = 0; i < numFftBars; i++) {
+        // Frequency response synthesis matching blueprint FFT profile
+        const freqNorm = i / numFftBars;
+        let targetH = Math.sin(time * 6.0 + i * 0.45) * 8.0 + Math.cos(time * 3.5 - i * 0.25) * 6.0;
+
+        if (isTransmission) {
+          targetH += (Math.sin(time * 12.0 + i * 0.8) * 14.0 + pulse * 12.0);
+        } else if (fftMode === 'LISTENING') {
+          targetH += Math.sin(time * 9.0 + i * 0.6) * 10.0;
+        } else {
+          targetH = Math.max(3.0, targetH * 0.4 + 4.0);
+        }
+
+        targetH = Math.max(2.0, Math.min(30.0, targetH + 12.0 * Math.exp(-freqNorm * 2.0)));
+        fftHeights[i] += (targetH - fftHeights[i]) * 0.18;
+
+        // Gradient Cyan to Violet matching blueprint
+        const grad = fftCtx.createLinearGradient(0, fftCanvas.height, 0, 0);
+        grad.addColorStop(0, '#00f5ff');
+        grad.addColorStop(0.7, '#38bdf8');
+        grad.addColorStop(1, '#a855f7');
+
+        fftCtx.fillStyle = grad;
+        fftCtx.fillRect(i * barWidth + 1, fftCanvas.height - fftHeights[i], barWidth - 2, fftHeights[i]);
+      }
+    }
+
+    // ----------------------------------------------------
+    // MASTER RENDERING LOOP (DAMPED HARMONIC OSCILLATOR & EULER-LAGRANGE)
     // ----------------------------------------------------
     const clock = new THREE.Clock();
 
     function renderCADFrame() {
       requestAnimationFrame(renderCADFrame);
+      const dt = Math.min(0.05, clock.getDelta());
       const time = clock.getElapsedTime();
 
       controls.update();
-      energyPulse *= 0.96;
+      energyPulse *= 0.94;
 
-      // Update 3D ray for mouse pointer repulsion
+      // Update 3D ray for mouse pointer repulsion & cursor collision ray
       raycaster.setFromCamera(mouseCoord, camera);
       const ray = mouseCoord.x !== -999 ? raycaster.ray : null;
 
       // Update blueprint kinetic structure & interactive particle physics
-      blueprintCore.update(time, ray, energyPulse);
+      blueprintCore.update(time, ray, energyPulse, dt);
+
+      // Update Live Telemetry Metrics on HUD (v = 12.4 m/s, a = -4.2 m/s²)
+      const metrics = blueprintCore.getKineticMetrics();
+      const velElem = document.getElementById('metric-vel');
+      const accElem = document.getElementById('metric-acc');
+      if (velElem) velElem.textContent = `${metrics.velocity} m/s`;
+      if (accElem) accElem.textContent = `${metrics.acceleration} m/s²`;
+
+      // Draw FFT Audio/NLP Kinetic Waveform Spectrum
+      drawFftSpectrum(time, energyPulse);
 
       // Render Scene
       renderer.render(scene, camera);
@@ -472,6 +536,14 @@
     // ----------------------------------------------------
     const streamBox = document.getElementById('stream-box');
     const cadInput = document.getElementById('cad-input');
+
+    if (cadInput) {
+      cadInput.addEventListener('input', () => {
+        fftMode = cadInput.value.trim().length > 0 ? 'LISTENING' : 'IDLE';
+        if (fftStatus) fftStatus.textContent = `[${fftMode}]`;
+        energyPulse = 1.2;
+      });
+    }
 
     function appendMessage(text, isUser) {
       const msgDiv = document.createElement('div');
@@ -486,7 +558,9 @@
 
       appendMessage(text, true);
       cadInput.value = '';
-      energyPulse = 2.4;
+      energyPulse = 2.8;
+      fftMode = 'TOKEN TRANSMISSION';
+      if (fftStatus) fftStatus.textContent = '[TOKEN TRANSMISSION]';
 
       try {
         const response = await fetch('/api/chat', {
@@ -495,14 +569,18 @@
           body: JSON.stringify({ message: text })
         });
         const data = await response.json();
-        energyPulse = 3.5;
+        energyPulse = 3.6;
 
         setTimeout(() => {
           appendMessage(`[${(data.intent || 'NLP').toUpperCase()}] ${data.response}`, false);
-        }, 200);
+          fftMode = 'IDLE';
+          if (fftStatus) fftStatus.textContent = '[IDLE]';
+        }, 220);
 
       } catch (err) {
         appendMessage("Error communicating with NLP engine. Verify Flask is running.", false);
+        fftMode = 'IDLE';
+        if (fftStatus) fftStatus.textContent = '[IDLE]';
       }
     }
 
