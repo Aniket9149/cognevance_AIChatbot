@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neural NLP Interface - Cognevance AI Chatbot</title>
+  <!-- Three.js from official stable CDN for standalone browser execution -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: #05070f;
+      color: #e2e8f0;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+    }
+
+    /* 3D WebGL Canvas Layer */
+    #canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* HUD Top Bar */
+    .hud-bar {
+      position: absolute;
+      top: 16px;
+      left: 24px;
+      right: 24px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .hud-title-box {
+      background: rgba(10, 15, 30, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      padding: 8px 16px;
+      backdrop-filter: blur(10px);
+      pointer-events: auto;
+    }
+
+    .hud-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-subtitle {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .hud-stats-group {
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .hud-stat-pill {
+      background: rgba(10, 15, 30, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 6px 14px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .hud-stat-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #64748b;
+    }
+
+    .hud-stat-value {
+      font-size: 13px;
+      font-weight: 700;
+      font-family: monospace;
+      color: #38bdf8;
+    }
+
+    /* Glassmorphism Chat Drawer */
+    .chat-drawer {
+      position: absolute;
+      right: 24px;
+      top: 80px;
+      bottom: 24px;
+      width: 440px;
+      max-width: calc(100vw - 48px);
+      background: rgba(8, 12, 24, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 16px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: fadeInRight 0.8s ease-out;
+    }
+
+    @keyframes fadeInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulseGlow 2s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Message Stream */
+    .chat-stream {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chat-stream::-webkit-scrollbar {
+      width: 4px;
+    }
+    .chat-stream::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.2);
+      border-radius: 4px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      animation: msgPop 0.3s ease-out;
+    }
+
+    @keyframes msgPop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      border-bottom-right-radius: 2px;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.25);
+    }
+
+    .msg-bot {
+      align-self: flex-start;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: #f1f5f9;
+      border-bottom-left-radius: 2px;
+    }
+
+    .msg-telemetry {
+      font-size: 10px;
+      font-family: monospace;
+      color: #38bdf8;
+      margin-top: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed rgba(56, 189, 248, 0.2);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Quick Chips */
+    .quick-chips {
+      padding: 8px 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      background: rgba(10, 15, 30, 0.4);
+    }
+    .quick-chips::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #bae6fd;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+
+    /* Chat Input Bar */
+    .chat-input-box {
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      display: flex;
+      gap: 10px;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: rgba(3, 7, 18, 0.6);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+
+    .send-btn {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .send-btn:hover {
+      background: #0ea5e9;
+      transform: scale(1.02);
+    }
+
+    .send-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 3D Model Telemetry Overlay (Bottom Left) */
+    .viewport-overlay {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      z-index: 10;
+      background: rgba(10, 15, 30, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-family: monospace;
+      font-size: 11px;
+      color: #94a3b8;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- HUD Top Bar -->
+  <div class="hud-bar">
+    <div class="hud-title-box">
+      <div class="hud-title">
+        <span>⚡</span> Neural NLP Core
+      </div>
+      <div class="hud-subtitle">Cognevance AI & ML - Level 2 Chatbot</div>
+    </div>
+
+    <div class="hud-stats-group">
+      <div class="hud-stat-pill">
+        <div class="hud-stat-label">Identified Intent</div>
+        <div id="hud-intent" class="hud-stat-value">STANDBY</div>
+      </div>
+      <div class="hud-stat-pill">
+        <div class="hud-stat-label">Confidence</div>
+        <div id="hud-conf" class="hud-stat-value">100.0%</div>
+      </div>
+      <div class="hud-stat-pill">
+        <div class="hud-stat-label">Inference Latency</div>
+        <div id="hud-lat" class="hud-stat-value">0.0 ms</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Viewport Telemetry Info -->
+  <div class="viewport-overlay">
+    <div>POINTS GENERATED: <span id="tele-points" style="color: #38bdf8;">2,450</span></div>
+    <div>SYNAPSE CONNECTIONS: <span id="tele-lines" style="color: #38bdf8;">ACTIVE</span></div>
+    <div>GEOMETRY: <span style="color: #38bdf8;">Procedural Mathematical Buffer</span></div>
+    <div>QA & ARCHITECTURE: <span style="color: #cbd5e1;">Mr. Panda</span></div>
+  </div>
+
+  <!-- Glassmorphic Chat Drawer -->
+  <div class="chat-drawer">
+    <div class="chat-header">
+      <div class="status-indicator">
+        <div class="pulse-dot"></div>
+        <span>NLP Engine Active</span>
+      </div>
+      <span style="font-size: 11px; color: #64748b;">Aniket / Cognevance</span>
+    </div>
+
+    <!-- Message Stream -->
+    <div id="chat-stream" class="chat-stream">
+      <div class="msg msg-bot">
+        Greetings! I am your intelligent NLP conversational agent. I process inquiries using tokenization, lemmatization, and statistical intent classification.
+        <div class="msg-telemetry">
+          <span>INTENT: system_init</span>
+          <span>CONFIDENCE: 100%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Inquiry Chips -->
+    <div class="quick-chips">
+      <button class="chip-btn" onclick="sendChip('What is Natural Language Processing?')">What is NLP?</button>
+      <button class="chip-btn" onclick="sendChip('Explain Collaborative Filtering')">Explain Recommendations</button>
+      <button class="chip-btn" onclick="sendChip('Who created this project?')">Project Info</button>
+      <button class="chip-btn" onclick="sendChip('Who is Mr. Panda?')">Mr. Panda</button>
+    </div>
+
+    <!-- User Input Field -->
+    <form class="chat-input-box" onsubmit="handleSend(event)">
+      <input type="text" id="chat-input" class="chat-input" placeholder="Type an inquiry about NLP, ML, or algorithms..." autocomplete="off" />
+      <button type="submit" class="send-btn">Send</button>
+    </form>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 3D PROCEDURAL POINT-BY-POINT GRAPHICS ENGINE             -->
+  <!-- ======================================================== -->
+  <script>
+    /*
+      Point-by-Point 3D Particle Hologram Engine
+      Constructs all geometries dot-by-dot using pure mathematical formulas.
+      Zero external 3D model files imported.
+      Reviewed with Mr. Panda.
+    */
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05070f, 0.0018);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 0, 75);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Dynamic state variables for 3D physics reaction
+    let excitementFactor = 0.0;
+    let targetExcitement = 0.0;
+
+    // ----------------------------------------------------
+    // BLOCK 1: POINT-BY-POINT NEURAL CORE (Fibonacci Sphere Lattice)
+    // ----------------------------------------------------
+    const CORE_POINTS_COUNT = 1600;
+    const coreGeometry = new THREE.BufferGeometry();
+    const corePositions = new Float32Array(CORE_POINTS_COUNT * 3);
+    const coreOriginals = new Float32Array(CORE_POINTS_COUNT * 3);
+    const coreColors = new Float32Array(CORE_POINTS_COUNT * 3);
+
+    const phi = (1 + Math.sqrt(5)) / 2; // Golden ratio
+    const coreRadius = 22.0;
+
+    for (let i = 0; i < CORE_POINTS_COUNT; i++) {
+      // Point-by-point Fibonacci sphere lattice calculations
+      const theta = 2 * Math.PI * i / phi;
+      const yNorm = 1 - (i / (CORE_POINTS_COUNT - 1)) * 2;
+      const radiusAtY = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+
+      const x = Math.cos(theta) * radiusAtY * coreRadius;
+      const y = yNorm * coreRadius;
+      const z = Math.sin(theta) * radiusAtY * coreRadius;
+
+      corePositions[i * 3 + 0] = x;
+      corePositions[i * 3 + 1] = y;
+      corePositions[i * 3 + 2] = z;
+
+      coreOriginals[i * 3 + 0] = x;
+      coreOriginals[i * 3 + 1] = y;
+      coreOriginals[i * 3 + 2] = z;
+
+      // Color gradient: cyan to electric violet
+      const colorRatio = (yNorm + 1.0) / 2.0;
+      coreColors[i * 3 + 0] = 0.15 + 0.5 * colorRatio; // Red
+      coreColors[i * 3 + 1] = 0.65 - 0.2 * colorRatio; // Green
+      coreColors[i * 3 + 2] = 0.95;                     // Blue
+    }
+
+    coreGeometry.setAttribute('position', new THREE.BufferAttribute(corePositions, 3));
+    coreGeometry.setAttribute('color', new THREE.BufferAttribute(coreColors, 3));
+
+    const coreMaterial = new THREE.PointsMaterial({
+      size: 1.15,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending
+    });
+
+    const corePointsMesh = new THREE.Points(coreGeometry, coreMaterial);
+    scene.add(corePointsMesh);
+
+    // ----------------------------------------------------
+    // BLOCK 2: POINT-BY-POINT CYBERNETIC ORBIT RINGS
+    // ----------------------------------------------------
+    function createProceduralRing(radius, stepCount, tiltX, tiltZ) {
+      const ringGeom = new THREE.BufferGeometry();
+      const ringPos = new Float32Array(stepCount * 3);
+      const ringCol = new Float32Array(stepCount * 3);
+
+      for (let s = 0; s < stepCount; s++) {
+        const angle = (s / stepCount) * Math.PI * 2;
+        // Dot-by-dot coordinate computation along angle
+        let rx = Math.cos(angle) * radius;
+        let ry = 0;
+        let rz = Math.sin(angle) * radius;
+
+        // Apply mathematical matrix tilt
+        const cosX = Math.cos(tiltX);
+        const sinX = Math.sin(tiltX);
+        const cosZ = Math.cos(tiltZ);
+        const sinZ = Math.sin(tiltZ);
+
+        let y1 = ry * cosX - rz * sinX;
+        let z1 = ry * sinX + rz * cosX;
+        let x2 = rx * cosZ - y1 * sinZ;
+        let y2 = rx * sinZ + y1 * cosZ;
+
+        ringPos[s * 3 + 0] = x2;
+        ringPos[s * 3 + 1] = y2;
+        ringPos[s * 3 + 2] = z1;
+
+        ringCol[s * 3 + 0] = 0.2;
+        ringCol[s * 3 + 1] = 0.75;
+        ringCol[s * 3 + 2] = 1.0;
+      }
+
+      ringGeom.setAttribute('position', new THREE.BufferAttribute(ringPos, 3));
+      ringGeom.setAttribute('color', new THREE.BufferAttribute(ringCol, 3));
+
+      const ringMat = new THREE.PointsMaterial({
+        size: 0.9,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.55,
+        blending: THREE.AdditiveBlending
+      });
+
+      return new THREE.Points(ringGeom, ringMat);
+    }
+
+    const ring1 = createProceduralRing(32.0, 450, 0.45, 0.25);
+    const ring2 = createProceduralRing(38.0, 600, -0.65, 0.55);
+    scene.add(ring1);
+    scene.add(ring2);
+
+    // ----------------------------------------------------
+    // BLOCK 3: POINT-BY-POINT KINETIC AUDIO/THOUGHT WAVEFORM
+    // ----------------------------------------------------
+    const WAVE_POINTS = 320;
+    const waveGeom = new THREE.BufferGeometry();
+    const wavePos = new Float32Array(WAVE_POINTS * 3);
+    const waveColors = new Float32Array(WAVE_POINTS * 3);
+
+    for (let w = 0; w < WAVE_POINTS; w++) {
+      const x = (w / (WAVE_POINTS - 1) - 0.5) * 60;
+      wavePos[w * 3 + 0] = x;
+      wavePos[w * 3 + 1] = -28.0;
+      wavePos[w * 3 + 2] = 0.0;
+
+      waveColors[w * 3 + 0] = 0.2;
+      waveColors[w * 3 + 1] = 0.8;
+      waveColors[w * 3 + 2] = 1.0;
+    }
+
+    waveGeom.setAttribute('position', new THREE.BufferAttribute(wavePos, 3));
+    waveGeom.setAttribute('color', new THREE.BufferAttribute(waveColors, 3));
+
+    const waveMat = new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.7,
+      linewidth: 2
+    });
+
+    const waveLine = new THREE.Line(waveGeom, waveMat);
+    scene.add(waveLine);
+
+    // ----------------------------------------------------
+    // INTERACTION & ANIMATION LOOP
+    // ----------------------------------------------------
+    let mouseX = 0;
+    let mouseY = 0;
+    let targetCameraX = 0;
+    let targetCameraY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      targetCameraX = -mouseX * 15;
+      targetCameraY = mouseY * 12;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    let clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const time = clock.getElapsedTime();
+
+      // Smooth excitement decay
+      excitementFactor += (targetExcitement - excitementFactor) * 0.05;
+      targetExcitement *= 0.985;
+
+      // Camera parallax
+      camera.position.x += (targetCameraX - camera.position.x) * 0.05;
+      camera.position.y += (targetCameraY - camera.position.y) * 0.05;
+      camera.lookAt(0, 0, 0);
+
+      // Rotate core and rings
+      corePointsMesh.rotation.y = time * 0.15;
+      corePointsMesh.rotation.x = Math.sin(time * 0.1) * 0.1;
+
+      ring1.rotation.y = -time * 0.12;
+      ring1.rotation.z = Math.cos(time * 0.08) * 0.1;
+
+      ring2.rotation.y = time * 0.08;
+      ring2.rotation.x = Math.sin(time * 0.14) * 0.15;
+
+      // Dynamic vertex breathing and displacement physics
+      const posAttr = coreGeometry.attributes.position;
+      const positions = posAttr.array;
+
+      for (let i = 0; i < CORE_POINTS_COUNT; i++) {
+        const ox = coreOriginals[i * 3 + 0];
+        const oy = coreOriginals[i * 3 + 1];
+        const oz = coreOriginals[i * 3 + 2];
+
+        // Complex harmonic displacement
+        const harmonic = Math.sin(time * 1.5 + ox * 0.15 + oy * 0.1) * (0.8 + excitementFactor * 4.0);
+        const scale = 1.0 + (harmonic / coreRadius);
+
+        positions[i * 3 + 0] = ox * scale;
+        positions[i * 3 + 1] = oy * scale;
+        positions[i * 3 + 2] = oz * scale;
+      }
+      posAttr.needsUpdate = true;
+
+      // Update Waveform ribbon
+      const wavePosArr = waveGeom.attributes.position.array;
+      const waveFreq = 0.25 + excitementFactor * 0.5;
+      const waveAmp = 2.0 + excitementFactor * 8.0;
+
+      for (let w = 0; w < WAVE_POINTS; w++) {
+        const wx = wavePosArr[w * 3 + 0];
+        wavePosArr[w * 3 + 1] = -26.0 + Math.sin(time * 6.0 + wx * waveFreq) * Math.cos(wx * 0.08) * waveAmp;
+      }
+      waveGeom.attributes.position.needsUpdate = true;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // ----------------------------------------------------
+    // CHAT & REST API INTEGRATION
+    // ----------------------------------------------------
+    const chatStream = document.getElementById('chat-stream');
+    const chatInput = document.getElementById('chat-input');
+    const hudIntent = document.getElementById('hud-intent');
+    const hudConf = document.getElementById('hud-conf');
+    const hudLat = document.getElementById('hud-lat');
+
+    function appendMessage(text, isUser, telemetry = null) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `msg ${isUser ? 'msg-user' : 'msg-bot'}`;
+      msgDiv.textContent = text;
+
+      if (telemetry && !isUser) {
+        const teleDiv = document.createElement('div');
+        teleDiv.className = 'msg-telemetry';
+        teleDiv.innerHTML = `<span>INTENT: ${telemetry.intent}</span><span>CONFIDENCE: ${telemetry.confidence}%</span>`;
+        msgDiv.appendChild(teleDiv);
+      }
+
+      chatStream.appendChild(msgDiv);
+      chatStream.scrollTop = chatStream.scrollHeight;
+    }
+
+    async function sendMessage(text) {
+      if (!text.trim()) return;
+
+      appendMessage(text, true);
+      chatInput.value = '';
+
+      // Trigger 3D excitement pulse
+      targetExcitement = 1.8;
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await response.json();
+
+        // Update HUD
+        hudIntent.textContent = (data.intent || 'UNKNOWN').toUpperCase();
+        hudConf.textContent = `${data.confidence || 0}%`;
+        hudLat.textContent = `${data.latency_ms || 0} ms`;
+
+        // Extra 3D responsive flare
+        targetExcitement = 2.5;
+
+        setTimeout(() => {
+          appendMessage(data.response, false, {
+            intent: data.intent,
+            confidence: data.confidence
+          });
+        }, 250);
+
+      } catch (err) {
+        appendMessage("Error communicating with NLP engine. Please verify Flask server is running.", false);
+      }
+    }
+
+    function handleSend(e) {
+      e.preventDefault();
+      const text = chatInput.value;
+      sendMessage(text);
+    }
+
+    function sendChip(text) {
+      chatInput.value = text;
+      sendMessage(text);
+    }
+  </script>
+</body>
+</html>

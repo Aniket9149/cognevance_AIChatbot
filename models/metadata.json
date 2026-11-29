@@ -1,0 +1,6 @@
+{
+  "model_type": "TF-IDF + Multinomial Logistic Regression",
+  "accuracy": 1.0,
+  "intents_count": 13,
+  "status": "Ready for deployment"
+}

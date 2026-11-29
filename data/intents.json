@@ -1,0 +1,199 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": [
+        "hi",
+        "hello",
+        "hey",
+        "good morning",
+        "good evening",
+        "greetings",
+        "what's up",
+        "howdy",
+        "is anyone there",
+        "hello bot"
+      ],
+      "responses": [
+        "Greetings! Neural core is online and ready for your queries.",
+        "Hello! How can I assist your exploration of AI and machine learning today?",
+        "Hi there! Welcome to the NLP intelligence interface. What would you like to discuss?"
+      ]
+    },
+    {
+      "tag": "goodbye",
+      "patterns": [
+        "bye",
+        "goodbye",
+        "see you later",
+        "catch you later",
+        "exit",
+        "quit",
+        "close",
+        "have a nice day"
+      ],
+      "responses": [
+        "Goodbye! Feel free to reconnect whenever you need assistance.",
+        "Signing off. Have a productive day ahead!",
+        "Farewell! The neural nodes are switching to standby mode."
+      ]
+    },
+    {
+      "tag": "thanks",
+      "patterns": [
+        "thanks",
+        "thank you",
+        "that helps",
+        "awesome thanks",
+        "much appreciated",
+        "thanks a lot",
+        "thx"
+      ],
+      "responses": [
+        "You are welcome! Happy to assist.",
+        "Glad I could clarify that for you!",
+        "Anytime! Let me know if you have further inquiries."
+      ]
+    },
+    {
+      "tag": "identity",
+      "patterns": [
+        "who are you",
+        "what is your name",
+        "what are you",
+        "tell me about yourself",
+        "are you a human",
+        "are you an ai",
+        "who made you"
+      ],
+      "responses": [
+        "I am an intelligent conversational agent engineered with Natural Language Processing techniques.",
+        "I am an NLP-driven chatbot developed by Aniket for Cognevance Technologies Level 2 project, reviewed by Mr. Panda.",
+        "I am a computational linguistic assistant specializing in machine learning insights and conversational understanding."
+      ]
+    },
+    {
+      "tag": "cognevance",
+      "patterns": [
+        "what is cognevance",
+        "tell me about cognevance technologies",
+        "cognevance internship",
+        "who is cognevance"
+      ],
+      "responses": [
+        "Cognevance Technologies is an innovative tech organization offering specialized industry projects and learning tracks in Artificial Intelligence and Machine Learning.",
+        "Cognevance Technologies designs industry-oriented curriculum and practical project tracks ranging from beginner to advanced AI engineering."
+      ]
+    },
+    {
+      "tag": "nlp_definition",
+      "patterns": [
+        "what is nlp",
+        "define natural language processing",
+        "how does nlp work",
+        "what does nlp stand for",
+        "explain nlp"
+      ],
+      "responses": [
+        "Natural Language Processing (NLP) is a subfield of artificial intelligence focused on enabling computers to understand, interpret, and generate human language.",
+        "NLP combines computational linguistics with machine learning models to parse text syntax, tokenization, lemmatization, and semantic intents."
+      ]
+    },
+    {
+      "tag": "machine_learning",
+      "patterns": [
+        "what is machine learning",
+        "explain ml",
+        "define machine learning",
+        "types of machine learning",
+        "supervised vs unsupervised"
+      ],
+      "responses": [
+        "Machine Learning (ML) is a branch of computer science where algorithms learn patterns from empirical data rather than relying solely on explicit rule-based programming.",
+        "Major ML paradigms include Supervised Learning (labeled target data), Unsupervised Learning (clustering and dimensionality reduction), and Reinforcement Learning (reward optimization)."
+      ]
+    },
+    {
+      "tag": "neural_networks",
+      "patterns": [
+        "what is a neural network",
+        "explain deep learning",
+        "how do neural networks work",
+        "what are artificial neural networks"
+      ],
+      "responses": [
+        "Artificial Neural Networks are computational architectures inspired by biological neurons. They pass input vectors through weighted hidden layers and activation functions to approximate complex non-linear functions.",
+        "Deep Learning uses stacked neural layers with forward propagation, backpropagation, and gradient descent optimization to learn hierarchical representations from raw data."
+      ]
+    },
+    {
+      "tag": "collaborative_filtering",
+      "patterns": [
+        "what is collaborative filtering",
+        "how do recommendation systems work",
+        "explain movie recommendations",
+        "what is svd",
+        "item based vs user based"
+      ],
+      "responses": [
+        "Collaborative Filtering predicts a user's preference for items based on similarity patterns across large user-item interaction matrices. Common techniques include Cosine Similarity and Matrix Factorization via SVD.",
+        "In our Level 1 project, we demonstrated Item-Based Cosine Similarity and Truncated SVD on the MovieLens 100K ratings dataset."
+      ]
+    },
+    {
+      "tag": "tech_stack",
+      "patterns": [
+        "what technologies are used",
+        "what is your tech stack",
+        "what libraries do you use",
+        "how are you built",
+        "what language are you written in"
+      ],
+      "responses": [
+        "Backend: Python, Flask REST API, Scikit-learn, and NLTK for text preprocessing. Frontend: Three.js point-cloud particle synthesis, modern CSS, and HTML5 Canvas.",
+        "My architecture is built on a modular Python NLP engine with TF-IDF vectorization and an interactive 3D procedural coordinate visualization engine."
+      ]
+    },
+    {
+      "tag": "capabilities",
+      "patterns": [
+        "what can you do",
+        "what are your features",
+        "help me",
+        "how can you help",
+        "show commands",
+        "what can i ask"
+      ],
+      "responses": [
+        "I can answer queries about NLP pipelines, Machine Learning algorithms, Recommendation systems, project architecture, and system diagnostics.",
+        "You can ask me: 'What is NLP?', 'Explain collaborative filtering', 'Who created this project?', or test my intent classification confidence score."
+      ]
+    },
+    {
+      "tag": "mr_panda",
+      "patterns": [
+        "who is mr panda",
+        "tell me about mr panda",
+        "mr panda",
+        "panda easter egg"
+      ],
+      "responses": [
+        "Mr. Panda is the honorary technical advisor and code reviewer who assisted Aniket with code quality and architecture verification!",
+        "Mr. Panda provided key recommendations during our mathematical geometry reviews and data pipeline audits."
+      ]
+    },
+    {
+      "tag": "accuracy_eval",
+      "patterns": [
+        "what is your accuracy",
+        "how accurate are you",
+        "model performance",
+        "show evaluation metrics"
+      ],
+      "responses": [
+        "The intent classification engine achieves high precision on benchmark cross-validation tests with real-time confidence score telemetry.",
+        "You can inspect my exact prediction confidence on the top HUD indicator during every response interaction."
+      ]
+    }
+  ]
+}
