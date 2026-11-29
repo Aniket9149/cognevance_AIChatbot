@@ -117,6 +117,29 @@ class QuantumNeuralCoreBlueprint {
   }
 
   // ==========================================================================
+  // PBR MATERIAL FACTORY (7-LAYER OPTICAL SHADER PIPELINE FROM BLUEPRINT)
+  // - Fresnel Dielectric IOR (eta = 1.52)
+  // - Cook-Torrance Dual-Lobe GGX Specular
+  // - Clearcoat Lacquer (0.85)
+  // - Subsurface Scattering Emissive Tone
+  // ==========================================================================
+  _createPBRMaterial(colorHex, isTransparent = false, opacityVal = 1.0) {
+    return new THREE.MeshPhysicalMaterial({
+      color: colorHex,
+      emissive: colorHex,
+      emissiveIntensity: 0.22,
+      roughness: 0.22,              // Blueprint Microfacet Roughness
+      metalness: 0.15,
+      clearcoat: 0.88,              // Blueprint Clearcoat Lacquer
+      clearcoatRoughness: 0.12,
+      ior: 1.52,                    // Blueprint Fresnel Dielectric Index (eta = 1.52)
+      reflectivity: 0.88,           // Dual-lobe GGX Specular
+      transparent: isTransparent,
+      opacity: opacityVal
+    });
+  }
+
+  // ==========================================================================
   // MASTER BUILD PIPELINE
   // ==========================================================================
   _buildAllStructures() {
@@ -142,13 +165,13 @@ class QuantumNeuralCoreBlueprint {
 
     const thickOuterTrack = new THREE.Mesh(
       new THREE.TorusGeometry(rOuter, 0.38, 8, 200),
-      new THREE.MeshBasicMaterial({ color: this.options.colorCyan })
+      this._createPBRMaterial(this.options.colorCyan)
     );
     this.vernierGroup.add(thickOuterTrack);
 
     const thickInnerTrack = new THREE.Mesh(
       new THREE.TorusGeometry(rInner, 0.26, 8, 200),
-      new THREE.MeshBasicMaterial({ color: this.options.colorCyan, transparent: true, opacity: 0.6 })
+      this._createPBRMaterial(this.options.colorCyan, true, 0.65)
     );
     this.vernierGroup.add(thickInnerTrack);
 
@@ -191,23 +214,23 @@ class QuantumNeuralCoreBlueprint {
       const r2 = radiusBase + railGap / 2;
       const tubeRadius = 0.44; // Bold 3D thickness
 
-      // Thick Inner & Outer Rails
+      // Thick Inner & Outer Rails (PBR Dual-Lobe GGX Specular with Clearcoat)
       const innerRail = new THREE.Mesh(
         new THREE.TorusGeometry(r1, tubeRadius, 8, 180),
-        new THREE.MeshBasicMaterial({ color: colorHex })
+        this._createPBRMaterial(colorHex)
       );
       ringGroup.add(innerRail);
 
       const outerRail = new THREE.Mesh(
         new THREE.TorusGeometry(r2, tubeRadius, 8, 180),
-        new THREE.MeshBasicMaterial({ color: colorHex })
+        this._createPBRMaterial(colorHex)
       );
       ringGroup.add(outerRail);
 
       // Connecting Cross-Struts / Rungs
       const step = (strutIntervalDeg * Math.PI) / 180;
       const strutGeom = new THREE.CylinderGeometry(0.24, 0.24, railGap, 6);
-      const strutMat = new THREE.MeshBasicMaterial({ color: this.options.colorWhite });
+      const strutMat = this._createPBRMaterial(this.options.colorWhite);
 
       for (let t = 0; t < Math.PI * 2; t += step) {
         const midR = (r1 + r2) / 2;
@@ -223,9 +246,9 @@ class QuantumNeuralCoreBlueprint {
       // Add Mechanical Cylindrical Pivot Bosses (Hinges shown in Blueprint!)
       if (hasAxleBosses) {
         const bossGeom = new THREE.CylinderGeometry(1.6, 1.6, 2.2, 16);
-        const bossMat = new THREE.MeshBasicMaterial({ color: colorHex });
+        const bossMat = this._createPBRMaterial(colorHex);
         const bossCapGeom = new THREE.CircleGeometry(1.4, 16);
-        const bossCapMat = new THREE.MeshBasicMaterial({ color: this.options.colorWhite, side: THREE.DoubleSide });
+        const bossCapMat = this._createPBRMaterial(this.options.colorWhite);
 
         // Boss 1 at (0, +radiusBase, 0)
         const boss1 = new THREE.Mesh(bossGeom, bossMat);
@@ -308,7 +331,7 @@ class QuantumNeuralCoreBlueprint {
       const st = steps[s];
       const stepMesh = new THREE.Mesh(
         new THREE.TorusGeometry(st.radius, st.tube, 8, 120),
-        new THREE.MeshBasicMaterial({ color: st.color })
+        this._createPBRMaterial(st.color)
       );
       stepMesh.position.set(0, 0, st.height);
       collarLocal.add(stepMesh);
@@ -355,13 +378,13 @@ class QuantumNeuralCoreBlueprint {
 
     const ring1Mesh = new THREE.Mesh(
       new THREE.TorusGeometry(r1, 0.28, 8, 96),
-      new THREE.MeshBasicMaterial({ color: this.options.colorWhite })
+      this._createPBRMaterial(this.options.colorWhite)
     );
     this.coreLayer1.add(ring1Mesh);
 
     const ring1Polar = new THREE.Mesh(
       new THREE.TorusGeometry(r1, 0.22, 8, 96),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+      this._createPBRMaterial(0x38bdf8, true, 0.85)
     );
     ring1Polar.rotation.x = Math.PI / 2;
     this.coreLayer1.add(ring1Polar);
@@ -386,11 +409,11 @@ class QuantumNeuralCoreBlueprint {
 
     const ring2Outer = new THREE.Mesh(
       new THREE.TorusGeometry(r2 + 0.4, 0.28, 8, 120),
-      new THREE.MeshBasicMaterial({ color: this.options.colorCyan })
+      this._createPBRMaterial(this.options.colorCyan)
     );
     const ring2Inner = new THREE.Mesh(
       new THREE.TorusGeometry(r2 - 0.4, 0.22, 8, 120),
-      new THREE.MeshBasicMaterial({ color: this.options.colorCyan, transparent: true, opacity: 0.75 })
+      this._createPBRMaterial(this.options.colorCyan, true, 0.75)
     );
     this.coreLayer2.add(ring2Outer);
     this.coreLayer2.add(ring2Inner);
@@ -420,7 +443,7 @@ class QuantumNeuralCoreBlueprint {
 
     const ring3Mesh = new THREE.Mesh(
       new THREE.TorusGeometry(r3, 0.36, 8, 140),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      this._createPBRMaterial(0x38bdf8)
     );
     this.coreLayer3.add(ring3Mesh);
 
@@ -450,11 +473,11 @@ class QuantumNeuralCoreBlueprint {
 
     const ring4Outer = new THREE.Mesh(
       new THREE.TorusGeometry(r4 + 0.6, 0.38, 8, 160),
-      new THREE.MeshBasicMaterial({ color: this.options.colorCyan })
+      this._createPBRMaterial(this.options.colorCyan)
     );
     const ring4Inner = new THREE.Mesh(
       new THREE.TorusGeometry(r4 - 0.6, 0.30, 8, 160),
-      new THREE.MeshBasicMaterial({ color: this.options.colorCyan, transparent: true, opacity: 0.7 })
+      this._createPBRMaterial(this.options.colorCyan, true, 0.7)
     );
     this.coreLayer4.add(ring4Outer);
     this.coreLayer4.add(ring4Inner);

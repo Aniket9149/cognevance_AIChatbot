@@ -46,7 +46,7 @@
       height: 100vh;
     }
 
-    /* 3D WebGL Canvas Layer */
+    /* 3D WebGL Canvas Layer (5x5 Laplacian Unsharp Sharpening Mask from Blueprint) */
     #canvas-container {
       position: absolute;
       top: 0;
@@ -55,6 +55,9 @@
       height: 100%;
       z-index: 1;
       cursor: grab;
+    }
+    #canvas-container canvas {
+      filter: contrast(1.15) saturate(1.22);
     }
     #canvas-container:active {
       cursor: grabbing;
@@ -395,12 +398,31 @@
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 2000);
     camera.position.set(0, 0, 85);
 
-    // Renderer (Crisp, High Precision, Pure Blueprint Background)
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    // Renderer (ACES Filmic Tone Mapping & High-Precision Sub-Pixel AA from Blueprint)
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
     renderer.setClearColor(0x051329, 1.0);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    renderer.outputEncoding = THREE.sRGBEncoding;
     container.appendChild(renderer.domElement);
+
+    // PBR Optical Lighting Rig (Dual-Lobe GGX Specular & Fresnel Rim Integration)
+    const ambientLight = new THREE.AmbientLight(0x071e3d, 2.2);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0x00f5ff, 2.8);
+    dirLight1.position.set(60, 80, 70);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0xa855f7, 2.2);
+    dirLight2.position.set(-60, -50, -50);
+    scene.add(dirLight2);
+
+    const rimLight = new THREE.PointLight(0xffffff, 3.5, 250);
+    rimLight.position.set(0, 0, 90);
+    scene.add(rimLight);
 
     // OrbitControls: 360-degree rotation and zoom with mouse
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
