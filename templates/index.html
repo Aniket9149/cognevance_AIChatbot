@@ -8,6 +8,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <!-- OrbitControls for full 360-degree rotational inspection -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Dedicated Modular Three.js CAD Blueprint Structure -->
+  <script src="/static/js/quantum_neural_core_blueprint.js"></script>
   <style>
     :root {
       --bp-bg: #051329;
@@ -402,206 +404,24 @@
     controls.autoRotateSpeed = 0.4;
 
     // ----------------------------------------------------
-    // SHAPE 1: 3D COORDINATE SYSTEM AXES (X, Y, Z CAD VECTORS)
+    // MASTER THREE.JS CAD BLUEPRINT STRUCTURE (V3.0)
+    // Initialized from /static/js/quantum_neural_core_blueprint.js
+    // Candidate: Aniket | QA & Architecture: Mr. Panda
+    // Pure geometric CAD wireframe matching blueprint line-by-line:
+    // 1. Dual-Rail Gimbal Rings with Cross-Struts
+    // 2. Graduated Vernier Dial with 0°-360° Tick Marks
+    // 3. Stepped Aperture Collar (Top/Front/Side Projections)
+    // 4. Cutaway Hemisphere Lattice & Internal Concentric Rings
+    // 5. Ultra-Dense Geodesic Wireframe (360k linework)
+    // 6. Fibonacci Coordinate Point Distribution
+    // 7. Dimension Leader Lines (r = 24.0, 26.0, 34.0, 36.0mm)
+    // 8. Orthographic Coordinate Reference Axes
     // ----------------------------------------------------
-    function createAxisVector(dir, length, colorHex, label) {
-      const axisGroup = new THREE.Group();
-      const lineGeom = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(0, 0, 0),
-        dir.clone().multiplyScalar(length)
-      ]);
-      const lineMat = new THREE.LineBasicMaterial({ color: colorHex, linewidth: 2, transparent: true, opacity: 0.6 });
-      const axisLine = new THREE.Line(lineGeom, lineMat);
-      axisGroup.add(axisLine);
-
-      // Add axis end pointer cone
-      const coneGeom = new THREE.ConeGeometry(0.8, 2.5, 8);
-      const coneMat = new THREE.MeshBasicMaterial({ color: colorHex, wireframe: true });
-      const cone = new THREE.Mesh(coneGeom, coneMat);
-      cone.position.copy(dir.clone().multiplyScalar(length));
-      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-      axisGroup.add(cone);
-
-      return axisGroup;
-    }
-
-    const axisX = createAxisVector(new THREE.Vector3(1, 0, 0), 55, 0x00f5ff, "+X");
-    const axisY = createAxisVector(new THREE.Vector3(0, 1, 0), 55, 0x10b981, "+Y");
-    const axisZ = createAxisVector(new THREE.Vector3(0, 0, 1), 55, 0xec4899, "+Z");
-    scene.add(axisX);
-    scene.add(axisY);
-    scene.add(axisZ);
+    const blueprintCore = new QuantumNeuralCoreBlueprint();
+    scene.add(blueprintCore.get3DObject());
 
     // ----------------------------------------------------
-    // SHAPE 2: INNER CORE WIREFRAME (MAT-01 Inner: r = 12.0)
-    // ----------------------------------------------------
-    const innerGeom = new THREE.SphereGeometry(12.0, 24, 16);
-    const innerWireMat = new THREE.MeshBasicMaterial({
-      color: 0x9333ea,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.55
-    });
-    const innerCoreWire = new THREE.Mesh(innerGeom, innerWireMat);
-    scene.add(innerCoreWire);
-
-    // Glowing Central Nucleus Point at (0, 0, 0)
-    const nucleusGeom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0)]);
-    const nucleusMat = new THREE.PointsMaterial({ color: 0xffffff, size: 4.0 });
-    const nucleusPoint = new THREE.Points(nucleusGeom, nucleusMat);
-    scene.add(nucleusPoint);
-
-    // ----------------------------------------------------
-    // SHAPE 3: MIDDLE FACETED POLYHEDRON SHELL (MAT-01: r = 20.0)
-    // ----------------------------------------------------
-    // True geometric icosahedron wireframe lines
-    const icosaGeom = new THREE.IcosahedronGeometry(20.0, 2);
-    const icosaWireframeGeom = new THREE.WireframeGeometry(icosaGeom);
-    const icosaLineMat = new THREE.LineBasicMaterial({
-      color: 0x00f5ff,
-      linewidth: 1.5,
-      transparent: true,
-      opacity: 0.75
-    });
-    const icosaMeshLines = new THREE.LineSegments(icosaWireframeGeom, icosaLineMat);
-    scene.add(icosaMeshLines);
-
-    // Glowing Vertex Junction Dots on every polyhedron corner
-    const icosaVertexMat = new THREE.PointsMaterial({
-      color: 0xffffff,
-      size: 2.2,
-      transparent: true,
-      opacity: 0.95
-    });
-    const icosaVertices = new THREE.Points(icosaGeom, icosaVertexMat);
-    scene.add(icosaVertices);
-
-    // ----------------------------------------------------
-    // SHAPE 4: FIBONACCI POINT LATTICE ARRAY (MAT-02: r = 25.5, 4,800 DOTS)
-    // ----------------------------------------------------
-    const DOT_COUNT = 4800;
-    const dotGeom = new THREE.BufferGeometry();
-    const positions = new Float32Array(DOT_COUNT * 3);
-    const originPos = new Float32Array(DOT_COUNT * 3);
-    const colors = new Float32Array(DOT_COUNT * 3);
-
-    const phi = (1 + Math.sqrt(5)) / 2; // Golden Ratio
-    const dotRadius = 25.5;
-
-    for (let i = 0; i < DOT_COUNT; i++) {
-      const theta = 2 * Math.PI * i / phi;
-      const yNorm = 1 - (i / (DOT_COUNT - 1)) * 2;
-      const radiusAtY = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
-
-      const px = Math.cos(theta) * radiusAtY * dotRadius;
-      const py = yNorm * dotRadius;
-      const pz = Math.sin(theta) * radiusAtY * dotRadius;
-
-      positions[i * 3 + 0] = px;
-      positions[i * 3 + 1] = py;
-      positions[i * 3 + 2] = pz;
-
-      originPos[i * 3 + 0] = px;
-      originPos[i * 3 + 1] = py;
-      originPos[i * 3 + 2] = pz;
-
-      // Blueprint color gradient: Cyan to Violet
-      const grad = (yNorm + 1.0) / 2.0;
-      colors[i * 3 + 0] = 0.2 + 0.8 * grad; // R
-      colors[i * 3 + 1] = 0.95 - 0.7 * grad; // G
-      colors[i * 3 + 2] = 1.0;                // B
-    }
-
-    dotGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    dotGeom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-    const dotMat = new THREE.PointsMaterial({
-      size: 1.6,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.9,
-      blending: THREE.AdditiveBlending
-    });
-
-    const interactiveDots = new THREE.Points(dotGeom, dotMat);
-    scene.add(interactiveDots);
-
-    // ----------------------------------------------------
-    // SHAPE 5: TRIPLE-AXIS GYROSCOPIC GIMBAL CAD RINGS (MAT-03)
-    // ----------------------------------------------------
-    // Built line-by-line with angle tick divisions every 15 degrees!
-    function createCadGimbalRing(radius, colorHex, tiltX, tiltY, tickIntervalDeg) {
-      const group = new THREE.Group();
-      const circlePoints = [];
-      const segments = 180;
-
-      for (let i = 0; i <= segments; i++) {
-        const theta = (i / segments) * Math.PI * 2;
-        circlePoints.push(new THREE.Vector3(Math.cos(theta) * radius, Math.sin(theta) * radius, 0));
-      }
-
-      const circleGeom = new THREE.BufferGeometry().setFromPoints(circlePoints);
-      const circleMat = new THREE.LineBasicMaterial({ color: colorHex, linewidth: 2, transparent: true, opacity: 0.75 });
-      const circleLine = new THREE.Line(circleGeom, circleMat);
-      group.add(circleLine);
-
-      // Add Vernier radial tick marks every N degrees
-      const tickPoints = [];
-      const tickStep = (tickIntervalDeg * Math.PI) / 180;
-      for (let t = 0; t < Math.PI * 2; t += tickStep) {
-        const innerR = radius - 0.8;
-        const outerR = radius + 0.8;
-        tickPoints.push(new THREE.Vector3(Math.cos(t) * innerR, Math.sin(t) * innerR, 0));
-        tickPoints.push(new THREE.Vector3(Math.cos(t) * outerR, Math.sin(t) * outerR, 0));
-      }
-      const tickGeom = new THREE.BufferGeometry().setFromPoints(tickPoints);
-      const tickMat = new THREE.LineSegments(tickGeom, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }));
-      group.add(tickMat);
-
-      group.rotation.x = tiltX;
-      group.rotation.y = tiltY;
-      return group;
-    }
-
-    const ringAlpha = createCadGimbalRing(36.0, 0x00f5ff, Math.PI / 3, Math.PI / 6, 15);
-    const ringBeta = createCadGimbalRing(42.0, 0x9333ea, -Math.PI / 4, Math.PI / 4, 15);
-    const ringGamma = createCadGimbalRing(48.0, 0xec4899, Math.PI / 6, -Math.PI / 3, 15);
-
-    scene.add(ringAlpha);
-    scene.add(ringBeta);
-    scene.add(ringGamma);
-
-    // ----------------------------------------------------
-    // SHAPE 6: 8 3D PURE WIREFRAME SATELLITE CRYSTALS (MAT-04)
-    // ----------------------------------------------------
-    const SATELLITE_COUNT = 8;
-    const satellites = [];
-    const octaGeom = new THREE.OctahedronGeometry(2.0, 0);
-    const octaWireGeom = new THREE.WireframeGeometry(octaGeom);
-
-    for (let s = 0; s < SATELLITE_COUNT; s++) {
-      const satGroup = new THREE.Group();
-      const satLineMat = new THREE.LineSegments(octaWireGeom, new THREE.LineBasicMaterial({ color: 0x00f5ff, linewidth: 1.5 }));
-      satGroup.add(satLineMat);
-
-      // Add glowing vertex corners
-      const satVertMat = new THREE.PointsMaterial({ color: 0xffffff, size: 2.0 });
-      const satVerts = new THREE.Points(octaGeom, satVertMat);
-      satGroup.add(satVerts);
-
-      satGroup.userData = {
-        radius: 38.0 + (s % 3) * 6.0,
-        speed: 0.35 + (s * 0.08),
-        angle: (s / SATELLITE_COUNT) * Math.PI * 2,
-        inclination: s * 0.45
-      };
-
-      scene.add(satGroup);
-      satellites.push(satGroup);
-    }
-
-    // ----------------------------------------------------
-    // MOUSE INTERACTION & 3D RAYCASTING PHYSICS (DOTS REPULSION)
+    // MOUSE INTERACTION & 3D RAYCASTING PHYSICS
     // ----------------------------------------------------
     const raycaster = new THREE.Raycaster();
     const mouseCoord = new THREE.Vector2(-999, -999);
@@ -623,7 +443,7 @@
     });
 
     // ----------------------------------------------------
-    // MASTER RENDERING LOOP
+    // MASTER RENDERING LOOP (PURE CAD BLUEPRINT - NO OPAQUE SHADERS)
     // ----------------------------------------------------
     const clock = new THREE.Clock();
 
@@ -634,70 +454,12 @@
       controls.update();
       energyPulse *= 0.96;
 
-      // Rotate Polyhedron Wireframe & Inner Core
-      icosaMeshLines.rotation.y = time * 0.15;
-      icosaMeshLines.rotation.x = Math.sin(time * 0.1) * 0.12;
-      icosaVertices.rotation.copy(icosaMeshLines.rotation);
-
-      innerCoreWire.rotation.y = -time * 0.25;
-      innerCoreWire.scale.setScalar(1.0 + Math.sin(time * 3.0) * 0.08 + energyPulse * 0.2);
-
-      // Rotate Gimbal Rings
-      ringAlpha.rotation.z += 0.005;
-      ringBeta.rotation.z += 0.004;
-      ringGamma.rotation.z -= 0.006;
-
-      // Orbit Satellites
-      satellites.forEach((sat) => {
-        const u = sat.userData;
-        const curAngle = u.angle + time * u.speed;
-        sat.position.x = Math.cos(curAngle) * u.radius;
-        sat.position.y = Math.sin(curAngle) * Math.sin(u.inclination) * u.radius;
-        sat.position.z = Math.sin(curAngle) * Math.cos(u.inclination) * u.radius;
-
-        sat.rotation.x += 0.02;
-        sat.rotation.y += 0.03;
-      });
-
-      // 3D Raycasting & Particle Motion Physics
+      // Update 3D ray for mouse pointer repulsion
       raycaster.setFromCamera(mouseCoord, camera);
-      const ray = raycaster.ray;
+      const ray = mouseCoord.x !== -999 ? raycaster.ray : null;
 
-      const posArr = dotGeom.attributes.position.array;
-
-      for (let i = 0; i < DOT_COUNT; i++) {
-        const i3 = i * 3;
-        const ox = originPos[i3 + 0];
-        const oy = originPos[i3 + 1];
-        const oz = originPos[i3 + 2];
-
-        // Harmonic breath calculation
-        const harmonic = Math.sin(time * 2.0 + ox * 0.15 + oy * 0.1) * (0.8 + energyPulse * 4.0);
-        const scale = 1.0 + (harmonic / dotRadius);
-
-        let targetX = ox * scale;
-        let targetY = oy * scale;
-        let targetZ = oz * scale;
-
-        // Mouse Ray Repulsion Physics (DOTS SCATTER ON CURSOR HOVER!)
-        const pVec = new THREE.Vector3(posArr[i3], posArr[i3 + 1], posArr[i3 + 2]);
-        const distToRay = ray.distanceToPoint(pVec);
-
-        if (distToRay < 18.0) {
-          const repelForce = (1.0 - distToRay / 18.0) * 16.0;
-          const dir = pVec.clone().sub(ray.origin).normalize();
-          targetX += dir.x * repelForce;
-          targetY += dir.y * repelForce;
-          targetZ += dir.z * repelForce;
-        }
-
-        // Elastic Spring-Damping
-        posArr[i3 + 0] += (targetX - posArr[i3 + 0]) * 0.09;
-        posArr[i3 + 1] += (targetY - posArr[i3 + 1]) * 0.09;
-        posArr[i3 + 2] += (targetZ - posArr[i3 + 2]) * 0.09;
-      }
-
-      dotGeom.attributes.position.needsUpdate = true;
+      // Update blueprint kinetic structure & interactive particle physics
+      blueprintCore.update(time, ray, energyPulse);
 
       // Render Scene
       renderer.render(scene, camera);
