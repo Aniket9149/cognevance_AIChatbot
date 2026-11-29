@@ -295,106 +295,122 @@ class QuantumNeuralCoreBlueprint {
   }
 
   // ==========================================================================
-  // 4. FOUR CONCENTRIC DYNAMIC CORE RINGS (EXACT BLUEPRINT SPECIFICATION)
-  // "Core char core se bana hai, char ring se bana hai ek core"
-  // None of these are static; all are dynamically animated with differential spin!
+  // 4. FOUR STRICTLY SEPARATED CONCENTRIC CORE RINGS (EXACT BLUEPRINT SPEC)
+  // "Core char core se bana hai, unko mix nahi karna, bilkul separate rakhna hai"
+  // Each core ring is an independent, isolated concentric CAD stage with clean
+  // radial clearance gaps (no bridging spokes or cutting planes passing through).
   // ==========================================================================
   _buildFourConcentricCoreRings() {
     // ------------------------------------------------------------------------
-    // CORE RING LAYER 1: Innermost Quantum Singularity Core (r = 6.0mm)
+    // CORE LAYER 1: Quantum Singularity Core (r = 5.5mm)
+    // Strictly bounded inside r <= 5.5mm. Zero elements bleed outside.
     // ------------------------------------------------------------------------
-    const r1 = this.options.radiusCore1;
-    // Thick central circular core torus ring
+    const r1 = 5.5;
+
+    // Primary Equatorial Torus Ring
     const ring1Mesh = new THREE.Mesh(
       new THREE.TorusGeometry(r1, 0.28, 8, 96),
       new THREE.MeshBasicMaterial({ color: this.options.colorWhite })
     );
     this.coreLayer1.add(ring1Mesh);
 
-    // Orthogonal meridian cross ring for Layer 1
-    const ring1Orthogonal = new THREE.Mesh(
+    // Orthogonal Polar Cross Ring (Self-contained in Layer 1)
+    const ring1Polar = new THREE.Mesh(
       new THREE.TorusGeometry(r1, 0.22, 8, 96),
-      new THREE.MeshBasicMaterial({ color: this.options.colorCyan, transparent: true, opacity: 0.75 })
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
     );
-    ring1Orthogonal.rotation.x = Math.PI / 2;
-    this.coreLayer1.add(ring1Orthogonal);
+    ring1Polar.rotation.x = Math.PI / 2;
+    this.coreLayer1.add(ring1Polar);
 
-    // Inner wireframe nucleus octahedron
-    const nucGeom = new THREE.WireframeGeometry(new THREE.OctahedronGeometry(r1 * 0.75, 1));
+    // Inner wireframe nucleus octahedron (isolated inside r1)
+    const nucGeom = new THREE.WireframeGeometry(new THREE.OctahedronGeometry(r1 * 0.65, 1));
     const nucMat = new THREE.LineSegments(nucGeom, new THREE.LineBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.9
+      opacity: 0.95
     }));
     this.coreLayer1.add(nucMat);
 
-    // Central Singularity Vertex Point
+    // Central Singularity Vertex Point at (0, 0, 0)
     const pointGeom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0)]);
-    const pointMat = new THREE.PointsMaterial({ color: 0xffffff, size: 5.0 });
+    const pointMat = new THREE.PointsMaterial({ color: 0xffffff, size: 5.5 });
     this.coreLayer1.add(new THREE.Points(pointGeom, pointMat));
 
     // ------------------------------------------------------------------------
-    // CORE RING LAYER 2: Stepped Resonator Core Ring (r = 12.0mm)
+    // CORE LAYER 2: Stepped Resonator Core Ring (r = 11.5mm)
+    // Strictly bounded in corridor [10.2mm - 12.8mm]. Clear 5mm gap to Layer 1.
     // ------------------------------------------------------------------------
-    const r2 = this.options.radiusCore2;
-    const ring2Mesh = new THREE.Mesh(
-      new THREE.TorusGeometry(r2, 0.32, 8, 128),
+    const r2 = 11.5;
+
+    // Dual-track concentric ring for Layer 2
+    const ring2Outer = new THREE.Mesh(
+      new THREE.TorusGeometry(r2 + 0.4, 0.28, 8, 120),
       new THREE.MeshBasicMaterial({ color: this.options.colorCyan })
     );
-    this.coreLayer2.add(ring2Mesh);
+    const ring2Inner = new THREE.Mesh(
+      new THREE.TorusGeometry(r2 - 0.4, 0.22, 8, 120),
+      new THREE.MeshBasicMaterial({ color: this.options.colorCyan, transparent: true, opacity: 0.75 })
+    );
+    this.coreLayer2.add(ring2Outer);
+    this.coreLayer2.add(ring2Inner);
 
-    // Radial spoke rungs inside Layer 2 (16 internal spokes)
-    const spokeLines = [];
-    const spokeCount = 16;
-    for (let i = 0; i < spokeCount; i++) {
-      const theta = (i / spokeCount) * Math.PI * 2;
-      spokeLines.push(new THREE.Vector3(Math.cos(theta) * (r1 + 0.5), Math.sin(theta) * (r1 + 0.5), 0));
-      spokeLines.push(new THREE.Vector3(Math.cos(theta) * (r2 - 0.5), Math.sin(theta) * (r2 - 0.5), 0));
+    // Local internal teeth (strictly within Layer 2's own ring - DOES NOT bridge to Layer 1!)
+    const r2TeethLines = [];
+    const r2TeethCount = 24;
+    for (let i = 0; i < r2TeethCount; i++) {
+      const theta = (i / r2TeethCount) * Math.PI * 2;
+      const cos = Math.cos(theta);
+      const sin = Math.sin(theta);
+      r2TeethLines.push(new THREE.Vector3(cos * (r2 - 0.9), sin * (r2 - 0.9), 0));
+      r2TeethLines.push(new THREE.Vector3(cos * (r2 + 0.9), sin * (r2 + 0.9), 0));
     }
-    const spokeGeom = new THREE.BufferGeometry().setFromPoints(spokeLines);
-    const spokeMat = new THREE.LineSegments(spokeGeom, new THREE.LineBasicMaterial({
-      color: 0x38bdf8,
+    const r2TeethGeom = new THREE.BufferGeometry().setFromPoints(r2TeethLines);
+    const r2TeethMat = new THREE.LineSegments(r2TeethGeom, new THREE.LineBasicMaterial({
+      color: this.options.colorWhite,
       transparent: true,
-      opacity: 0.7
+      opacity: 0.8
     }));
-    this.coreLayer2.add(spokeMat);
+    this.coreLayer2.add(r2TeethMat);
 
     // ------------------------------------------------------------------------
-    // CORE RING LAYER 3: Harmonic Quadrant Core Ring (r = 18.0mm)
+    // CORE LAYER 3: Harmonic Quadrant Core Ring (r = 17.5mm)
+    // Strictly bounded in corridor [16.2mm - 18.8mm]. Clear 5mm gap to Layer 2.
     // ------------------------------------------------------------------------
-    const r3 = this.options.radiusCore3;
+    const r3 = 17.5;
+
+    // Primary Torus Track for Layer 3
     const ring3Mesh = new THREE.Mesh(
       new THREE.TorusGeometry(r3, 0.36, 8, 140),
-      new THREE.MeshBasicMaterial({ color: this.options.colorCyan })
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
     );
     this.coreLayer3.add(ring3Mesh);
 
-    // Secondary tilted stabilizer ring inside Layer 3
-    const ring3Tilt = new THREE.Mesh(
-      new THREE.TorusGeometry(r3 - 0.8, 0.24, 8, 140),
-      new THREE.MeshBasicMaterial({ color: this.options.colorWhite, transparent: true, opacity: 0.6 })
-    );
-    ring3Tilt.rotation.x = Math.PI / 4;
-    this.coreLayer3.add(ring3Tilt);
-
-    // Cutaway quadrant sector lines (matching blueprint section A-A)
-    const cutLines = [
-      new THREE.Vector3(0, 0, 0), new THREE.Vector3(r3, 0, 0),
-      new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, r3, 0),
-      new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, r3)
-    ];
-    const cutGeom = new THREE.BufferGeometry().setFromPoints(cutLines);
-    const cutMat = new THREE.LineSegments(cutGeom, new THREE.LineBasicMaterial({
+    // Quadrant Sector Arc & Vernier Notches (Strictly within Layer 3 - NO line passing through center!)
+    const r3NotchLines = [];
+    for (let d = 0; d < 360; d += 10) {
+      const rad = (d * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const len = (d % 90 === 0) ? 1.6 : 0.8;
+      r3NotchLines.push(new THREE.Vector3(cos * (r3 - len / 2), sin * (r3 - len / 2), 0));
+      r3NotchLines.push(new THREE.Vector3(cos * (r3 + len / 2), sin * (r3 + len / 2), 0));
+    }
+    const r3NotchGeom = new THREE.BufferGeometry().setFromPoints(r3NotchLines);
+    const r3NotchMat = new THREE.LineSegments(r3NotchGeom, new THREE.LineBasicMaterial({
       color: this.options.colorWhite,
-      linewidth: 2
+      linewidth: 1.5,
+      transparent: true,
+      opacity: 0.85
     }));
-    this.coreLayer3.add(cutMat);
+    this.coreLayer3.add(r3NotchMat);
 
     // ------------------------------------------------------------------------
-    // CORE RING LAYER 4: Primary Calibrated Core Ring (r = 24.0mm MAT-01)
+    // CORE LAYER 4: Primary Calibrated Core Ring (r = 23.5mm MAT-01)
+    // Strictly bounded in corridor [22.2mm - 24.8mm]. Clear 5mm gap to Layer 3.
     // ------------------------------------------------------------------------
-    const r4 = this.options.radiusCore4;
-    // Dual boundary rails for core layer 4
+    const r4 = 23.5;
+
+    // Dual boundary rails for Core Layer 4
     const ring4Outer = new THREE.Mesh(
       new THREE.TorusGeometry(r4 + 0.6, 0.38, 8, 160),
       new THREE.MeshBasicMaterial({ color: this.options.colorCyan })
@@ -410,14 +426,14 @@ class QuantumNeuralCoreBlueprint {
     const coreTicks = [];
     for (let d = 0; d < 360; d += 15) {
       const rad = (d * Math.PI) / 180;
-      coreTicks.push(new THREE.Vector3(Math.cos(rad) * (r4 - 0.8), Math.sin(rad) * (r4 - 0.8), 0));
+      coreTicks.push(new THREE.Vector3(Math.cos(rad) * (r4 - 1.0), Math.sin(rad) * (r4 - 1.0), 0));
       coreTicks.push(new THREE.Vector3(Math.cos(rad) * (r4 + 1.2), Math.sin(rad) * (r4 + 1.2), 0));
     }
     const coreTickGeom = new THREE.BufferGeometry().setFromPoints(coreTicks);
     const coreTickMat = new THREE.LineSegments(coreTickGeom, new THREE.LineBasicMaterial({
       color: this.options.colorWhite,
       transparent: true,
-      opacity: 0.85
+      opacity: 0.9
     }));
     this.coreLayer4.add(coreTickMat);
   }
@@ -593,31 +609,31 @@ class QuantumNeuralCoreBlueprint {
       });
     }
 
-    // 2. DYNAMICALLY ANIMATE ALL 4 CORE RINGS (ZERO STATIC SHAPES)
-    // Layer 1 (r = 6.0mm Nucleus Singularity) - Fast counter-spin
+    // 2. DYNAMICALLY ANIMATE ALL 4 CORE RINGS (COAXIAL SEPARATION - ZERO MIXING)
+    // Each ring stays strictly in its own concentric radial shell!
+    // Alternating differential rotations maintain clear visual airgaps.
     if (this.coreLayer1) {
-      this.coreLayer1.rotation.y = -time * 0.65;
-      this.coreLayer1.rotation.x = time * 0.35;
-      const pulseScale = 1.0 + Math.sin(time * 3.0) * 0.05 + energyPulse * 0.15;
+      this.coreLayer1.rotation.y = time * 0.42;
+      const pulseScale = 1.0 + Math.sin(time * 3.0) * 0.04 + energyPulse * 0.12;
       this.coreLayer1.scale.setScalar(pulseScale);
     }
 
-    // Layer 2 (r = 12.0mm Resonator Ring) - Medium spin on Z & Y
     if (this.coreLayer2) {
-      this.coreLayer2.rotation.z = time * 0.38;
-      this.coreLayer2.rotation.y = -time * 0.22;
+      this.coreLayer2.rotation.y = -time * 0.28;
     }
 
-    // Layer 3 (r = 18.0mm Harmonic Quadrant Ring) - Precision precession
     if (this.coreLayer3) {
-      this.coreLayer3.rotation.y = time * 0.24;
-      this.coreLayer3.rotation.x = Math.sin(time * 0.3) * 0.20;
+      this.coreLayer3.rotation.y = time * 0.20;
     }
 
-    // Layer 4 (r = 24.0mm Primary Core Boundary) - Steady primary counter-rotation
     if (this.coreLayer4) {
-      this.coreLayer4.rotation.y = -time * 0.16;
-      this.coreLayer4.rotation.z = Math.cos(time * 0.22) * 0.14;
+      this.coreLayer4.rotation.y = -time * 0.12;
+    }
+
+    // Subtle unified precession of the entire 4-core assembly (rings never cross each other)
+    if (this.fourCoreSystem) {
+      this.fourCoreSystem.rotation.x = Math.sin(time * 0.12) * 0.05;
+      this.fourCoreSystem.rotation.z = Math.cos(time * 0.10) * 0.04;
     }
 
     // 3. ANIMATE STEPPED APERTURE COLLAR SNOUT
